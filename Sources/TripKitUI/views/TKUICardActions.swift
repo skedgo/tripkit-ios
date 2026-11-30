@@ -18,6 +18,27 @@ public enum TKUICardActionNormalStyle {
   /// Uses `.tkLabelPrimary` as the foreground colour, `.clear` as the background colour and adds
   /// an outline around the button of `.tkLabelPrimary` with 0.1 opacity
   case outline
+
+  /// Uses the accent colour (`.tkAppTintColor` in cards) as the foreground colour, and also as the
+  /// background colour with an opacity of 0.15
+  case fadedTint
+}
+
+extension TKUICardActionNormalStyle {
+  var foregroundColor: Color {
+    switch self {
+    case .monochrome, .outline: Color(uiColor: .tkLabelPrimary)
+    case .fadedTint: .accentColor
+    }
+  }
+
+  var backgroundColor: Color {
+    switch self {
+    case .monochrome: Color(uiColor: .tertiarySystemFill)
+    case .outline: .clear
+    case .fadedTint: Color.accentColor.opacity(0.15)
+    }
+  }
 }
 
 class TKUICardActionHandlerInfo<C, M> where C: TGCard {
@@ -143,12 +164,12 @@ struct TKUICardActionButton<C, M>: View where C: TGCard {
     .foregroundColor(
       action.content.style == .bold
         ? (UIColor.tkAppTintColor.isDark ? .white : .black)
-        : Color(uiColor: .tkLabelPrimary)
+        : normalStyle.foregroundColor
     )
     .background(
       action.content.style == .bold
         ? Color.accentColor
-        : (normalStyle == .monochrome ? Color(uiColor: .tertiarySystemFill) : .clear)
+        : normalStyle.backgroundColor
     )
     .clipShape(Capsule())
     .background(
