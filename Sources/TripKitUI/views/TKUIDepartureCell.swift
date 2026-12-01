@@ -48,8 +48,10 @@ class TKUIDepartureCell: UITableViewCell {
   @IBOutlet weak var timeToDepartTextLabel: TKUIStyledLabel!
   @IBOutlet weak var timeToDepartUnitLabel: TKUIStyledLabel!
   
-  @IBOutlet var accessibilityHeightConstraint: NSLayoutConstraint!
-  @IBOutlet weak var accessibleImageView: UIImageView!
+  @IBOutlet var wheelchairHeightConstraint: NSLayoutConstraint!
+  @IBOutlet weak var wheelchairImageView: UIImageView!
+  @IBOutlet var bicycleHeightConstraint: NSLayoutConstraint!
+  @IBOutlet weak var bicycleImageView: UIImageView!
   @IBOutlet weak var alertImageView: UIImageView!
   @IBOutlet weak var occupancyImageView: UIImageView!
   
@@ -148,22 +150,18 @@ extension TKUIDepartureCell {
   private func updateAccessibilitySection() {
     guard let dataSource = dataSource else { return }
     
-    // It's fine to just show one of the two, as wheelchair + bicycle is not
-    // a valid combination
-    if dataSource.wheelchairAccessibility.showInUI() {
-      accessibleImageView.isHidden = false
-      accessibleImageView.image = dataSource.wheelchairAccessibility.icon
-      accessibleImageView.accessibilityLabel = dataSource.wheelchairAccessibility.title
-      
-    } else if dataSource.bicycleAccessibility.showInUI() {
-      accessibleImageView.isHidden = false
-      accessibleImageView.image = dataSource.bicycleAccessibility.icon
-      accessibleImageView.accessibilityLabel = dataSource.bicycleAccessibility.title
-      
-    } else {
-      accessibleImageView.isHidden = true
-    }
-    accessibilityHeightConstraint.isActive = !accessibleImageView.isHidden
+    // A service can be both, so each gets its own slot, wheelchair first
+    let wheelchair = dataSource.wheelchairAccessibility
+    wheelchairImageView.isHidden = !wheelchair.showInUI()
+    wheelchairImageView.image = wheelchair.icon
+    wheelchairImageView.accessibilityLabel = wheelchair.title
+    wheelchairHeightConstraint.isActive = !wheelchairImageView.isHidden
+
+    let bicycle = dataSource.bicycleAccessibility
+    bicycleImageView.isHidden = !bicycle.showInUI()
+    bicycleImageView.image = bicycle.icon
+    bicycleImageView.accessibilityLabel = bicycle.title
+    bicycleHeightConstraint.isActive = !bicycleImageView.isHidden
   }
   
   private func updateRealTime() {
