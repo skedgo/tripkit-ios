@@ -21,7 +21,7 @@
                         <rect key="frame" x="20" y="16" width="178" height="64"/>
                         <subviews>
                             <stackView opaque="NO" contentMode="scaleToFill" alignment="center" spacing="4" translatesAutoresizingMaskIntoConstraints="NO" id="Pup-Ao-bJK">
-                                <rect key="frame" x="0.0" y="0.0" width="102" height="24"/>
+                                <rect key="frame" x="0.0" y="0.0" width="130" height="24"/>
                                 <subviews>
                                     <imageView userInteractionEnabled="NO" contentMode="scaleAspectFit" horizontalHuggingPriority="251" verticalHuggingPriority="251" translatesAutoresizingMaskIntoConstraints="NO" id="z0E-F8-bjU">
                                         <rect key="frame" x="0.0" y="2" width="20" height="20"/>
@@ -59,9 +59,16 @@
                                             <constraint firstAttribute="width" secondItem="TDC-Nm-1eo" secondAttribute="height" multiplier="1:1" id="BRe-ag-sQq"/>
                                         </constraints>
                                     </imageView>
+                                    <imageView userInteractionEnabled="NO" contentMode="scaleToFill" horizontalHuggingPriority="251" verticalHuggingPriority="251" translatesAutoresizingMaskIntoConstraints="NO" id="Bk7-cY-r4k">
+                                        <rect key="frame" x="106" y="0.0" width="24" height="24"/>
+                                        <constraints>
+                                            <constraint firstAttribute="width" secondItem="Bk7-cY-r4k" secondAttribute="height" multiplier="1:1" id="Ba5-pE-c7t"/>
+                                        </constraints>
+                                    </imageView>
                                 </subviews>
                                 <constraints>
                                     <constraint firstItem="TDC-Nm-1eo" firstAttribute="height" secondItem="wWl-tx-YGV" secondAttribute="height" id="8yL-av-Xtv"/>
+                                    <constraint firstItem="Bk7-cY-r4k" firstAttribute="height" secondItem="wWl-tx-YGV" secondAttribute="height" id="bH3-ig-Kt9"/>
                                 </constraints>
                             </stackView>
                             <stackView opaque="NO" contentMode="scaleToFill" alignment="center" spacing="4" translatesAutoresizingMaskIntoConstraints="NO" id="YdC-yY-o8m">
@@ -147,9 +154,9 @@
             </tableViewCellContentView>
             <viewLayoutGuide key="safeArea" id="njF-e1-oar"/>
             <connections>
-                <outlet property="accessibilityHeightConstraint" destination="8yL-av-Xtv" id="Jvb-F2-iQb"/>
-                <outlet property="accessibleImageView" destination="TDC-Nm-1eo" id="2ZO-pp-9Qd"/>
                 <outlet property="alertImageView" destination="HF3-8f-hxP" id="xLY-N6-ArN"/>
+                <outlet property="bicycleHeightConstraint" destination="bH3-ig-Kt9" id="bO1-ut-Lt2"/>
+                <outlet property="bicycleImageView" destination="Bk7-cY-r4k" id="bO2-ut-Lt3"/>
                 <outlet property="occupancyImageView" destination="ICy-nw-nCU" id="s8f-4t-oG3"/>
                 <outlet property="selectionIndicator" destination="B0C-s1-6Mr" id="FwC-bX-5vR"/>
                 <outlet property="serviceColorView" destination="wWl-tx-YGV" id="YKV-lH-cXm"/>
@@ -158,6 +165,8 @@
                 <outlet property="subtitleLabel" destination="yLh-U7-4mz" id="1Jx-gl-p2r"/>
                 <outlet property="timeToDepartTextLabel" destination="Yhb-5V-Syb" id="Vkp-MU-7q4"/>
                 <outlet property="timeToDepartUnitLabel" destination="WIX-KC-bMq" id="mBl-3q-16U"/>
+                <outlet property="wheelchairHeightConstraint" destination="8yL-av-Xtv" id="Jvb-F2-iQb"/>
+                <outlet property="wheelchairImageView" destination="TDC-Nm-1eo" id="2ZO-pp-9Qd"/>
                 <outlet property="titleLabel" destination="NG5-pD-VCL" id="bju-6I-dBj"/>
             </connections>
             <point key="canvasLocation" x="212.31884057971016" y="219.64285714285714"/>
