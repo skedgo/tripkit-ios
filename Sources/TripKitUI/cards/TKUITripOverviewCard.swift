@@ -77,6 +77,8 @@ public class TKUITripOverviewCard: TKUITableCard {
   
   private weak var tableView: UITableView?
   
+  private weak var tripTitle: TKUITripTitleView?
+  
   private lazy var notificationFooterView = TKUINotificationView.newInstance()
   
   var tripMapManager: TKUITripMapManager? { mapManager as? TKUITripMapManager }
@@ -87,6 +89,7 @@ public class TKUITripOverviewCard: TKUITableCard {
     
     let tripTitle = TKUITripTitleView.newInstance()
     tripTitle.configure(with: .init(trip, allowFading: false))
+    self.tripTitle = tripTitle
     
     let style: UITableView.Style
     if #available(iOS 26.0, *) {
@@ -179,6 +182,11 @@ public class TKUITripOverviewCard: TKUITableCard {
     
     viewModel.error
       .emit(onNext: { [weak self] in self?.controller?.show($0) })
+      .disposed(by: disposeBag)
+    
+    // Real-time updates change the times, and can replace the segments
+    viewModel.titleModel
+      .drive(onNext: { [weak self] in self?.tripTitle?.configure(with: $0) })
       .disposed(by: disposeBag)
 
     // We wait for the table view to have a width before showing attribution
