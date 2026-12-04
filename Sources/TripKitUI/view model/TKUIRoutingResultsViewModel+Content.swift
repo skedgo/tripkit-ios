@@ -39,6 +39,41 @@ extension TKUIRoutingResultsViewModel {
 
 extension TKUIRoutingResultsViewModel {
   
+  /// The trip groups to show, re-emitting whenever what's shown of them changes
+  static func observeTripGroups(_ requests: Observable<(TripRequest, mutable: Bool)>) -> Observable<([TripGroup], mutable: Bool)> {
+    // This picks up CoreData changes of the trip group itself, but ...
+    let tripGroupsUpdated = fetchTripGroups(requests)
+      .share(replay: 1, scope: .forever)
+      .distinctUntilChanged { $0.0 == $1.0 }
+    
+    // ... what we show are the trips, so we'll also need to pick up real-time
+    // updates of those, which change them in place, and can change their order
+    let tripsChanged = requests
+      .flatMapLatest { tuple -> Observable<Void> in
+        guard let context = tuple.0.managedObjectContext else { return .empty() }
+        return context.rx
+          .fetchObjects(
+            Trip.self,
+            sortDescriptors: [NSSortDescriptor(key: "departureTime", ascending: true)],
+            predicate: NSPredicate(format: "tripGroup.request = %@", tuple.0)
+          )
+          .skip(1) // only the changes
+          .map { _ in }
+      }
+      .throttle(.milliseconds(500), scheduler: MainScheduler.instance)
+      .share()
+    let tripGroupsRefreshed = Observable.merge(
+        NotificationCenter.default.rx.notification(.TKUIUpdatedRealTimeData).map { _ in },
+        tripsChanged
+      )
+      .withLatestFrom(tripGroupsUpdated)
+    
+    // ... and what we then use is the combination of the two. Important to
+    // *not* call `.distinctUntilChanged` here, as the TripGroup would not
+    // always have changed, but instead the nested Trip.
+    return Observable.merge([tripGroupsUpdated, tripGroupsRefreshed])
+  }
+  
   static func fetchTripGroups(_ requests: Observable<(TripRequest, mutable: Bool)>) -> Observable<([TripGroup], mutable: Bool)> {
     return requests.flatMapLatest { tuple -> Observable<([TripGroup], mutable: Bool)> in
       let request = tuple.0
