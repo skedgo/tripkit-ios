@@ -57,6 +57,9 @@ public class TKUITripSegmentsView : UIView {
   ///   - mainSegmentIndex: Index of the trip's main segment in `segments`. Defaults to the first segment with a fixed departure time.
   ///   - allowInfoIcons: Whether to show info icons, e.g., for alerts
   public func configure(_ segments: [TKUITripSegmentDisplayable], mainSegmentIndex: Int? = nil, allowInfoIcons: Bool = true) {
+    // Captured, as this gets re-applied when the size changes, by when a real-
+    // time update might have deleted a `TKSegment`'s data, making it return defaults
+    let segments: [TKUITripSegmentDisplayable] = segments.map(Snapshot.init)
     self.mainSegmentIndex = mainSegmentIndex
     self.reconfigure = { [weak self] in
       self?.configure(segments, mainSegmentIndex: mainSegmentIndex, allowInfoIcons: allowInfoIcons)
@@ -473,6 +476,43 @@ public class TKUITripSegmentsView : UIView {
 }
 
 extension TKUITripSegmentsView {
+
+  /// What this view reads of a segment, captured when configuring
+  fileprivate struct Snapshot: TKUITripSegmentDisplayable {
+    let tripSegmentModeColor: TKColor?
+    let tripSegmentModeImage: TKImage?
+    let tripSegmentModeImageURL: URL?
+    let tripSegmentModeImageIsTemplate: Bool
+    let tripSegmentModeImageIsBranding: Bool
+    let tripSegmentModeInfoIconType: TKInfoIconType
+    let tripSegmentSubtitleIconType: TKInfoIconType
+    let tripSegmentAccessibilityLabel: String?
+    let tripSegmentModeTitle: String?
+    let tripSegmentFixedDepartureTime: Date?
+    let tripSegmentTimeZone: TimeZone?
+    let tripSegmentTimesAreRealTime: Bool
+    let tripSegmentDistanceInMetres: Double?
+    let tripSegmentDuration: TimeInterval?
+    let tripSegmentIsWalking: Bool
+
+    init(_ segment: TKUITripSegmentDisplayable) {
+      tripSegmentModeColor = segment.tripSegmentModeColor
+      tripSegmentModeImage = segment.tripSegmentModeImage
+      tripSegmentModeImageURL = segment.tripSegmentModeImageURL
+      tripSegmentModeImageIsTemplate = segment.tripSegmentModeImageIsTemplate
+      tripSegmentModeImageIsBranding = segment.tripSegmentModeImageIsBranding
+      tripSegmentModeInfoIconType = segment.tripSegmentModeInfoIconType
+      tripSegmentSubtitleIconType = segment.tripSegmentSubtitleIconType
+      tripSegmentAccessibilityLabel = segment.tripSegmentAccessibilityLabel
+      tripSegmentModeTitle = segment.tripSegmentModeTitle
+      tripSegmentFixedDepartureTime = segment.tripSegmentFixedDepartureTime
+      tripSegmentTimeZone = segment.tripSegmentTimeZone
+      tripSegmentTimesAreRealTime = segment.tripSegmentTimesAreRealTime
+      tripSegmentDistanceInMetres = segment.tripSegmentDistanceInMetres
+      tripSegmentDuration = segment.tripSegmentDuration
+      tripSegmentIsWalking = segment.tripSegmentIsWalking
+    }
+  }
 
   /// A rounded badge with a text and an optional accessory image
   fileprivate class PillView: UIView {
