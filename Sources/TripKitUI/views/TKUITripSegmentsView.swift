@@ -324,15 +324,26 @@ public class TKUITripSegmentsView : UIView {
       maxX = x
       nextX = x + Self.spacing
       count += 1
-      if details == .everything {
-        // Ask for the space for everything, even if we then show less
-        desiredSize = .init(width: maxX, height: maxHeight)
-      }
+    }
 
-      if limitSize, maxX > frame.width, let fewer = details.next {
-        configure(segments, details: fewer, allowInfoIcons: allowInfoIcons)
-        return
+    if details == .everything {
+      // Ask for the space for everything, even if we then show less, as this
+      // view can get its width from that, e.g., in the trip overview's title.
+      // Rounded up, as layout snaps it to pixels, which can make it too small.
+      let size = CGSize(width: maxX.rounded(.up), height: maxHeight)
+      if size != desiredSize {
+        // Not when first asked for, as `intrinsicContentSize` configures it then
+        let shouldInvalidate = desiredSize != .zero
+        desiredSize = size
+        if shouldInvalidate {
+          invalidateIntrinsicContentSize()
+        }
       }
+    }
+
+    if limitSize, maxX > frame.width, let fewer = details.next {
+      configure(segments, details: fewer, allowInfoIcons: allowInfoIcons)
+      return
     }
 
     finishConfiguring(width: maxX, maxHeight: maxHeight, segmentXValues: newSegmentXValues, accessibilityElements: accessibileElements, segmentIndexToSelect: segmentIndexToSelect)

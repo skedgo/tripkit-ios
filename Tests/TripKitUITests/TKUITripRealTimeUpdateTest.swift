@@ -118,7 +118,7 @@ extension TKUITripRealTimeUpdateTest {
 
 }
 
-private extension UIView {
+extension UIView {
   /// Texts of all labels in this view and its subviews, from the front
   var texts: [String] {
     subviews.flatMap { subview in
