@@ -48,6 +48,18 @@ struct TKUITripRealTimeUpdateTest {
     #expect(view.texts == before)
   }
 
+  @Test func overviewReloadsRowsInPlaceAfterUpdate() async throws {
+    let trip = try parseTrip()
+    let before = TKUITripOverviewViewModel.buildSections(for: trip)
+
+    try await update(trip, shiftingHashCodesBy: 1)
+
+    let after = TKUITripOverviewViewModel.buildSections(for: trip)
+    let changes = try Diff.differencesForSectionedView(initialSections: before, finalSections: after)
+    #expect(changes.allSatisfy { $0.insertedItems.isEmpty && $0.deletedItems.isEmpty && $0.movedItems.isEmpty })
+    #expect(changes.contains { !$0.updatedItems.isEmpty })
+  }
+
 }
 
 // MARK: - Helpers

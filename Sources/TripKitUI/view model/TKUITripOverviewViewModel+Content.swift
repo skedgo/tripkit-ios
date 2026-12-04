@@ -437,11 +437,14 @@ fileprivate extension TKSegment {
 extension TKUITripOverviewViewModel.Item: IdentifiableType {
   typealias Identity = String
   var identity: Identity {
+    // By position rather than template hash code, as a real-time update can
+    // replace the templates, which would make the table delete and re-insert
+    // every row rather than reload them in place
     switch self {
     case .terminal(let item): return item.isStart ? "Start" : "End"
-    case .stationary(let item): return "stationary-item-hashCode:" + String(describing: item.segment.templateHashCode)
-    case .moving(let item): return "moving-item-hashCode:" + String(describing: item.segment.templateHashCode)
-    case .alert(let item): return "alert-item-hashCode:" + String(describing: item.segment.templateHashCode)
+    case .stationary(let item): return "stationary-item-index:\(item.segment.index)"
+    case .moving(let item): return "moving-item-index:\(item.segment.index)"
+    case .alert(let item): return "alert-item-index:\(item.segment.index)"
     case .impossible: return "Impossible"
     }
   }
