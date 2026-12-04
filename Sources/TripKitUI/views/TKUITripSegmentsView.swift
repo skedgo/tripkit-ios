@@ -189,7 +189,11 @@ public class TKUITripSegmentsView : UIView {
     let mask = autoresizingMask
 
     let textFont = TKStyleManager.customFont(forTextStyle: .subheadline)
-    let badgeFont = TKStyleManager.semiboldCustomFont(forTextStyle: .subheadline)
+    // So that whether a trip's details fit doesn't depend on how many narrow
+    // "1"s are in its routes and times, which would show trips in the same
+    // list differently
+    let timeFont = textFont.withMonospacedDigits
+    let badgeFont = TKStyleManager.semiboldCustomFont(forTextStyle: .subheadline).withMonospacedDigits
 
     let mainIndex = mainSegmentIndex ?? segments.firstIndex { $0.tripSegmentFixedDepartureTime != nil }
     
@@ -293,7 +297,7 @@ public class TKUITripSegmentsView : UIView {
         if showDetails, let fixedTime {
           let time = TKStyleManager.timeString(fixedTime, for: segment.tripSegmentTimeZone ?? .current)
           let realTime = segment.tripSegmentTimesAreRealTime ? UIImageView(asRealTimeAccessoryImageAnimated: true, tintColor: lightTextColor) : nil
-          add(PillView(text: time, font: textFont, textColor: darkTextColor, borderColor: .tkSeparator, accessory: realTime))
+          add(PillView(text: time, font: timeFont, textColor: darkTextColor, borderColor: .tkSeparator, accessory: realTime))
         }
 
       } else if showDetails, let text = title ?? segment.tripSegmentDistanceInMetres.map(Self.distanceString) {
@@ -579,6 +583,19 @@ extension TKUITripSegmentsView {
 
   }
 
+}
+
+extension UIFont {
+  /// The same font, but with all digits the same width, if the font has that
+  fileprivate var withMonospacedDigits: UIFont {
+    let descriptor = fontDescriptor.addingAttributes([
+      .featureSettings: [[
+        UIFontDescriptor.FeatureKey.type: kNumberSpacingType,
+        UIFontDescriptor.FeatureKey.selector: kMonospacedNumbersSelector,
+      ]]
+    ])
+    return UIFont(descriptor: descriptor, size: 0)
+  }
 }
 
 extension String {

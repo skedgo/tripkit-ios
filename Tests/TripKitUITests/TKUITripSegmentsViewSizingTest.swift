@@ -33,6 +33,25 @@ struct TKUITripSegmentsViewSizingTest {
     #expect(view.texts == unconstrainedTexts(for: realTime))
   }
 
+  @Test func departureTimesAndRoutesTakeTheSameWidth() throws {
+    let sydney = try #require(TimeZone(identifier: "Australia/Sydney"))
+    func width(route: String = "8", departingAt hour: Int = 14, _ minute: Int = 10) throws -> CGFloat {
+      var calendar = Calendar(identifier: .gregorian)
+      calendar.timeZone = sydney
+      let departure = try #require(calendar.date(from: .init(year: 2026, month: 12, day: 4, hour: hour, minute: minute)))
+      var segments = segments(isRealTime: false)
+      segments[1] = Segment(tripSegmentModeColor: .systemBlue, tripSegmentModeImage: UIImage(systemName: "bus"), tripSegmentModeTitle: route, tripSegmentFixedDepartureTime: departure, tripSegmentTimeZone: sydney)
+      let view = TKUITripSegmentsView()
+      view.configure(segments)
+      return view.intrinsicContentSize.width
+    }
+
+    // Otherwise a narrow "1" can be what makes one trip fit its details,
+    // but not the next one
+    #expect(try width(departingAt: 14, 10) == width(departingAt: 15, 00))
+    #expect(try width(route: "11") == width(route: "88"))
+  }
+
 }
 
 // MARK: - Helpers
