@@ -70,6 +70,10 @@ class TKUITripOverviewViewModel {
         (TKUITripOverviewCard.config.tripActionsFactory?(updated) ?? [], updated)
       }
       .asDriver(onErrorDriveWith: .never())
+    
+    titleModel = tripUpdated
+      .map { TKUITripCell.Model($0, allowFading: false) }
+      .asDriver(onErrorDriveWith: .never())
 
     //MARK: User interaction
     
@@ -123,6 +127,9 @@ class TKUITripOverviewViewModel {
   let sections: Driver<[Section]>
   
   let actions: Driver<([TKUITripOverviewCard.TripAction], Trip)>
+  
+  /// The card's title, with the trip's current times and segments
+  let titleModel: Driver<TKUITripCell.Model>
   
   let dataSources: Driver<[TKAPI.DataAttribution]>
   
