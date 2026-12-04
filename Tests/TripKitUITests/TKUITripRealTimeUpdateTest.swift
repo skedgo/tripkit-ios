@@ -14,6 +14,8 @@ import Foundation
 import Testing
 import UIKit
 
+import RxSwift
+
 @testable import TripKit
 @testable import TripKitUI
 
@@ -60,6 +62,25 @@ struct TKUITripRealTimeUpdateTest {
     #expect(changes.contains { !$0.updatedItems.isEmpty })
   }
 
+  @Test func overviewRefreshesMapAfterUpdate() throws {
+    // No public transport, as that'd fetch the services' content
+    let trip = try parseTrip(fixture: "routing-motorbike")
+    let updates = PublishSubject<Trip>()
+    let viewModel = TKUITripOverviewViewModel(
+      presentedTrip: .just(trip),
+      includeTimeToLeaveNotification: false,
+      realTimeUpdates: { _, _ in updates }
+    )
+
+    var refreshes = 0
+    let disposable = viewModel.refreshMap.emit(onNext: { _ in refreshes += 1 })
+    defer { disposable.dispose() }
+    let before = refreshes
+
+    updates.onNext(trip)
+    #expect(refreshes == before + 1)
+  }
+
 }
 
 // MARK: - Helpers
@@ -68,11 +89,11 @@ extension TKUITripRealTimeUpdateTest {
 
   private static let fixture = "routing-pt-realtime"
 
-  private func fixtureJSON() throws -> [String: Any] {
+  private func fixtureJSON(_ fixture: String = Self.fixture) throws -> [String: Any] {
     let url = URL(fileURLWithPath: #filePath)
       .deletingLastPathComponent()
       .appendingPathComponent("Data", isDirectory: true)
-      .appendingPathComponent(Self.fixture).appendingPathExtension("json")
+      .appendingPathComponent(fixture).appendingPathExtension("json")
     return try #require(JSONSerialization.jsonObject(with: Data(contentsOf: url)) as? [String: Any])
   }
 
@@ -80,8 +101,8 @@ extension TKUITripRealTimeUpdateTest {
     try JSONDecoder().decode(TKAPI.RoutingResponse.self, from: JSONSerialization.data(withJSONObject: json))
   }
 
-  private func parseTrip() throws -> Trip {
-    let request = try TKRoutingParser.addBlocking(response(from: fixtureJSON()), into: context)
+  private func parseTrip(fixture: String = Self.fixture) throws -> Trip {
+    let request = try TKRoutingParser.addBlocking(response(from: fixtureJSON(fixture)), into: context)
     return try #require(request.tripGroups.first?.visibleTrip)
   }
 

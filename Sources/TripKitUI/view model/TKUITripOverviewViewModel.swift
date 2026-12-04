@@ -26,7 +26,13 @@ class TKUITripOverviewViewModel {
     var isVisible: Driver<Bool> = .just(true)
   }
   
-  init(presentedTrip: Infallible<Trip>, inputs: UIInput = UIInput(), includeTimeToLeaveNotification: Bool) {
+  /// - Parameter realTimeUpdates: Updates of the trip, given the trip and whether the card is visible
+  init(
+    presentedTrip: Infallible<Trip>,
+    inputs: UIInput = UIInput(),
+    includeTimeToLeaveNotification: Bool,
+    realTimeUpdates: @escaping (Trip, Observable<Bool>) -> Observable<Trip> = { TKRealTimeFetcher.rx.streamUpdates($0, active: $1) }
+  ) {
     
     //MARK: Content
     
@@ -46,13 +52,10 @@ class TKUITripOverviewViewModel {
           .map { trip }
       }
 
-    refreshMap = Observable.merge(tripChanged, servicesFetched)
-      .asAssertingSignal()
-    
     let tripUpdated: Infallible<Trip> = presentedTrip
       .asObservable()
       .flatMapLatest {
-        return TKRealTimeFetcher.rx.streamUpdates($0, active: inputs.isVisible.asObservable())
+        return realTimeUpdates($0, inputs.isVisible.asObservable())
           .startWith($0)
           .catchAndReturn($0)
       }
@@ -60,6 +63,11 @@ class TKUITripOverviewViewModel {
       .asObservable()
       .observe(on: MainScheduler.instance)
       .asInfallible { _ in .empty() }
+
+    // Real-time updates change the departure times on the map, and can
+    // replace the segments that its annotations are
+    refreshMap = Observable.merge(tripChanged, servicesFetched, tripUpdated.asObservable().skip(1))
+      .asAssertingSignal()
         
     sections = tripUpdated
       .map(Self.buildSections)
