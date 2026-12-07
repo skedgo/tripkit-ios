@@ -63,6 +63,7 @@ public class TKSegment: NSObject {
     self.end = location
     self.reference = nil
     self.templateHashCode = 0
+    self.index = -1
     
     super.init()
   }
@@ -79,6 +80,7 @@ public class TKSegment: NSObject {
     self.start = template?.start
     self.end = template?.end
     self.templateHashCode = template?.hashCode?.intValue ?? 0
+    self.index = Int(reference.index)
     
     super.init()
   }
@@ -147,6 +149,10 @@ public class TKSegment: NSObject {
   public lazy var notifications: [TKAPI.TripNotification] = template?.notifications ?? []
   
   public var templateHashCode: Int
+  
+  /// Position in the trip's segments, or -1 for terminals. Captured, as a real-
+  /// time update can delete the reference, while the segment is still shown.
+  public let index: Int
   
   public var color: TKColor {
     if let color = service?.color {
@@ -537,10 +543,6 @@ extension TKSegment {
 }
 
 extension TKSegment {
-  
-  public var index: Int {
-    reference.map { Int($0.index) } ?? -1
-  }
   
   @objc
   public func triggerRealTimeKVO() {

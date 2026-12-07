@@ -57,6 +57,9 @@ public class TKUITripSegmentsView : UIView {
   ///   - mainSegmentIndex: Index of the trip's main segment in `segments`. Defaults to the first segment with a fixed departure time.
   ///   - allowInfoIcons: Whether to show info icons, e.g., for alerts
   public func configure(_ segments: [TKUITripSegmentDisplayable], mainSegmentIndex: Int? = nil, allowInfoIcons: Bool = true) {
+    // Captured, as this gets re-applied when the size changes, by when a real-
+    // time update might have deleted a `TKSegment`'s data, making it return defaults
+    let segments: [TKUITripSegmentDisplayable] = segments.map(Snapshot.init)
     self.mainSegmentIndex = mainSegmentIndex
     self.reconfigure = { [weak self] in
       self?.configure(segments, mainSegmentIndex: mainSegmentIndex, allowInfoIcons: allowInfoIcons)
@@ -186,7 +189,11 @@ public class TKUITripSegmentsView : UIView {
     let mask = autoresizingMask
 
     let textFont = TKStyleManager.customFont(forTextStyle: .subheadline)
-    let badgeFont = TKStyleManager.semiboldCustomFont(forTextStyle: .subheadline)
+    // So that whether a trip's details fit doesn't depend on how many narrow
+    // "1"s are in its routes and times, which would show trips in the same
+    // list differently
+    let timeFont = textFont.withMonospacedDigits
+    let badgeFont = TKStyleManager.semiboldCustomFont(forTextStyle: .subheadline).withMonospacedDigits
 
     let mainIndex = mainSegmentIndex ?? segments.firstIndex { $0.tripSegmentFixedDepartureTime != nil }
     
@@ -290,7 +297,7 @@ public class TKUITripSegmentsView : UIView {
         if showDetails, let fixedTime {
           let time = TKStyleManager.timeString(fixedTime, for: segment.tripSegmentTimeZone ?? .current)
           let realTime = segment.tripSegmentTimesAreRealTime ? UIImageView(asRealTimeAccessoryImageAnimated: true, tintColor: lightTextColor) : nil
-          add(PillView(text: time, font: textFont, textColor: darkTextColor, borderColor: .tkSeparator, accessory: realTime))
+          add(PillView(text: time, font: timeFont, textColor: darkTextColor, borderColor: .tkSeparator, accessory: realTime))
         }
 
       } else if showDetails, let text = title ?? segment.tripSegmentDistanceInMetres.map(Self.distanceString) {
@@ -321,15 +328,26 @@ public class TKUITripSegmentsView : UIView {
       maxX = x
       nextX = x + Self.spacing
       count += 1
-      if details == .everything {
-        // Ask for the space for everything, even if we then show less
-        desiredSize = .init(width: maxX, height: maxHeight)
-      }
+    }
 
-      if limitSize, maxX > frame.width, let fewer = details.next {
-        configure(segments, details: fewer, allowInfoIcons: allowInfoIcons)
-        return
+    if details == .everything {
+      // Ask for the space for everything, even if we then show less, as this
+      // view can get its width from that, e.g., in the trip overview's title.
+      // Rounded up, as layout snaps it to pixels, which can make it too small.
+      let size = CGSize(width: maxX.rounded(.up), height: maxHeight)
+      if size != desiredSize {
+        // Not when first asked for, as `intrinsicContentSize` configures it then
+        let shouldInvalidate = desiredSize != .zero
+        desiredSize = size
+        if shouldInvalidate {
+          invalidateIntrinsicContentSize()
+        }
       }
+    }
+
+    if limitSize, maxX > frame.width, let fewer = details.next {
+      configure(segments, details: fewer, allowInfoIcons: allowInfoIcons)
+      return
     }
 
     finishConfiguring(width: maxX, maxHeight: maxHeight, segmentXValues: newSegmentXValues, accessibilityElements: accessibileElements, segmentIndexToSelect: segmentIndexToSelect)
@@ -474,6 +492,43 @@ public class TKUITripSegmentsView : UIView {
 
 extension TKUITripSegmentsView {
 
+  /// What this view reads of a segment, captured when configuring
+  fileprivate struct Snapshot: TKUITripSegmentDisplayable {
+    let tripSegmentModeColor: TKColor?
+    let tripSegmentModeImage: TKImage?
+    let tripSegmentModeImageURL: URL?
+    let tripSegmentModeImageIsTemplate: Bool
+    let tripSegmentModeImageIsBranding: Bool
+    let tripSegmentModeInfoIconType: TKInfoIconType
+    let tripSegmentSubtitleIconType: TKInfoIconType
+    let tripSegmentAccessibilityLabel: String?
+    let tripSegmentModeTitle: String?
+    let tripSegmentFixedDepartureTime: Date?
+    let tripSegmentTimeZone: TimeZone?
+    let tripSegmentTimesAreRealTime: Bool
+    let tripSegmentDistanceInMetres: Double?
+    let tripSegmentDuration: TimeInterval?
+    let tripSegmentIsWalking: Bool
+
+    init(_ segment: TKUITripSegmentDisplayable) {
+      tripSegmentModeColor = segment.tripSegmentModeColor
+      tripSegmentModeImage = segment.tripSegmentModeImage
+      tripSegmentModeImageURL = segment.tripSegmentModeImageURL
+      tripSegmentModeImageIsTemplate = segment.tripSegmentModeImageIsTemplate
+      tripSegmentModeImageIsBranding = segment.tripSegmentModeImageIsBranding
+      tripSegmentModeInfoIconType = segment.tripSegmentModeInfoIconType
+      tripSegmentSubtitleIconType = segment.tripSegmentSubtitleIconType
+      tripSegmentAccessibilityLabel = segment.tripSegmentAccessibilityLabel
+      tripSegmentModeTitle = segment.tripSegmentModeTitle
+      tripSegmentFixedDepartureTime = segment.tripSegmentFixedDepartureTime
+      tripSegmentTimeZone = segment.tripSegmentTimeZone
+      tripSegmentTimesAreRealTime = segment.tripSegmentTimesAreRealTime
+      tripSegmentDistanceInMetres = segment.tripSegmentDistanceInMetres
+      tripSegmentDuration = segment.tripSegmentDuration
+      tripSegmentIsWalking = segment.tripSegmentIsWalking
+    }
+  }
+
   /// A rounded badge with a text and an optional accessory image
   fileprivate class PillView: UIView {
 
@@ -528,6 +583,19 @@ extension TKUITripSegmentsView {
 
   }
 
+}
+
+extension UIFont {
+  /// The same font, but with all digits the same width, if the font has that
+  fileprivate var withMonospacedDigits: UIFont {
+    let descriptor = fontDescriptor.addingAttributes([
+      .featureSettings: [[
+        UIFontDescriptor.FeatureKey.type: kNumberSpacingType,
+        UIFontDescriptor.FeatureKey.selector: kMonospacedNumbersSelector,
+      ]]
+    ])
+    return UIFont(descriptor: descriptor, size: 0)
+  }
 }
 
 extension String {
