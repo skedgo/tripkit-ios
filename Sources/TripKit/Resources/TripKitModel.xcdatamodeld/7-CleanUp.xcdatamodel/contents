@@ -155,6 +155,7 @@
         <attribute name="regionDay" optional="YES" attributeType="Date" usesScalarValueType="NO"/>
         <attribute name="searchString" optional="YES" attributeType="String"/>
         <attribute name="startPlatform" optional="YES" attributeType="String"/>
+        <attribute name="stopSequence" optional="YES" attributeType="String"/>
         <attribute name="timetableStartPlatform" optional="YES" attributeType="String"/>
         <relationship name="service" maxCount="1" deletionRule="Nullify" destinationEntity="Service" inverseName="visits" inverseEntity="Service"/>
         <relationship name="shapes" optional="YES" toMany="YES" deletionRule="Nullify" destinationEntity="Shape" inverseName="visits" inverseEntity="Shape"/>

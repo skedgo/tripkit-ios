@@ -43,6 +43,8 @@ extension TKAPI {
   
   public struct LatestStop: Codable, @unchecked Sendable {
     public let stopCode: String
+    /// Which visit of `stopCode` this is, see `TKAPI.ShapeStop.stopSequence`. Missing from older servers.
+    public let stopSequence: String?
     @OptionalISO8601OrSecondsSince1970 public var arrival: Date?
     @OptionalISO8601OrSecondsSince1970 public var departure: Date?
   }

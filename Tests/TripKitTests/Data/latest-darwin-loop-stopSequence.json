@@ -1,0 +1,82 @@
+{
+  "last15Minutes": true,
+  "last5Minutes": false,
+  "lastMinute": false,
+  "realTimeStamp": 1796796115,
+  "services": [
+    {
+      "realtimeVehicle": {
+        "components": [
+          [
+            {
+              "occupancy": "EMPTY"
+            }
+          ]
+        ],
+        "id": "863918122_B033",
+        "label": "175",
+        "lastUpdate": 1796796650,
+        "location": {
+          "bearing": 288,
+          "lat": -12.37691,
+          "lng": 130.88599
+        },
+        "occupancy": "EMPTY"
+      },
+      "serviceTripID": "863918122_B033",
+      "stops": [
+        {
+          "arrival": 1796796647,
+          "departure": 1796796650,
+          "lastUpdate": 1796796650,
+          "stopCode": "144",
+          "stopSequence": "16"
+        },
+        {
+          "arrival": 1796796751,
+          "departure": 1796796769,
+          "lastUpdate": 1796796650,
+          "stopCode": "046",
+          "stopSequence": "17"
+        },
+        {
+          "arrival": 1796796801,
+          "departure": 1796796817,
+          "lastUpdate": 1796796650,
+          "stopCode": "047",
+          "stopSequence": "18"
+        },
+        {
+          "arrival": 1796796857,
+          "departure": 1796796887,
+          "lastUpdate": 1796796650,
+          "stopCode": "900",
+          "stopSequence": "19"
+        }
+      ]
+    },
+    {
+      "realtimeVehicleAlternatives": [
+        {
+          "components": [
+            [
+              {
+                "occupancy": "EMPTY"
+              }
+            ]
+          ],
+          "id": "863918122_B033",
+          "label": "175",
+          "lastUpdate": 1796796650,
+          "location": {
+            "bearing": 288,
+            "lat": -12.37691,
+            "lng": 130.88599
+          },
+          "occupancy": "EMPTY"
+        }
+      ],
+      "serviceTripID": "863919122_B068"
+    }
+  ]
+}
