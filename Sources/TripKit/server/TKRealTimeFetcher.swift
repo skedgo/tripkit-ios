@@ -44,7 +44,9 @@ public class TKRealTimeFetcher {
   }
   
   /// The `serviceParas` to post, paired with what each answered service should update.
-  struct Updateables {
+  ///
+  /// Unchecked as it holds managed objects, which are only accessed in `perform` of their `context`.
+  struct Updateables: @unchecked Sendable {
     var serviceParas: [[String: Any]] = []
     /// Keyed by `Service.code`; a value per updateable, since one service can appear at several stops.
     var byServiceCode: [String: [Updateable]] = [:]
@@ -143,7 +145,7 @@ public class TKRealTimeFetcher {
     }
   }
   
-  @MainActor
+  /// Call from `perform` of the updateables' context.
   static func update(updateables: Updateables, from response: TKAPI.LatestResponse) {
     for apiService in response.services {
       guard let candidates = updateables.byServiceCode[apiService.code] else {
