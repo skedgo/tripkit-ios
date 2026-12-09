@@ -123,6 +123,42 @@ struct TKRealTimeHandlingTest {
     #expect(spy.changes == 1)
   }
 
+  /// RM26214: Darwin route 24 leaves "Trower Rd after Linton St" (046) and 9 Scaturchio St (047) at
+  /// the start of its run and stops at both again near its end. Captured from the beta server on
+  /// 2026-12-09, while bus 175 was on the loop back: `service.json` for the run, then a whole-service
+  /// `latest.json` with predictions for its last four stops. Matching those by stop code moved the
+  /// first visits to the second visits' times.
+  @MainActor @Test func serviceRefreshMatchesRepeatedStopsBySequence() throws {
+    let context = try makeContext()
+    let service = NSEntityDescription.insertNewObject(forEntityName: "Service", into: context) as! Service
+    service.code = "863918122_B033"
+    service.isRealTimeCapable = true
+
+    let serviceResponse = try decode(TKAPI.ServiceResponse.self, named: "service-darwin-loop-stopSequence")
+    #expect(TKBuzzInfoProvider.addContent(from: serviceResponse, to: service))
+    #expect(service.sortedVisits.count == 19)
+
+    // Built by hand, as `updateables(for:)` skips services that ended a while ago, like this fixture's
+    var updateables = TKRealTimeFetcher.Updateables()
+    updateables.add(["serviceTripID": service.code], for: service, updating: .service(service))
+    let response = try latestResponse(named: "latest-darwin-loop-stopSequence")
+    TKRealTimeFetcher.update(updateables: updateables, from: response)
+
+    let visits = service.sortedVisits
+    #expect(visits.map(\.stop.stopCode) == ["046", "047", "023", "024", "025", "643", "644", "841", "844", "655", "980", "979", "843", "421", "143", "144", "046", "047", "900"])
+
+    // The start of the run keeps its timetable, as the bus is long past it
+    #expect(visits[0].departure == Date(timeIntervalSince1970: 1_796_795_220))
+    #expect(visits[1].departure == Date(timeIntervalSince1970: 1_796_795_280))
+    #expect(visits[6].departure == Date(timeIntervalSince1970: 1_796_795_940))
+
+    // The loop back gets the predictions
+    #expect(visits[16].arrival == Date(timeIntervalSince1970: 1_796_796_751))
+    #expect(visits[16].departure == Date(timeIntervalSince1970: 1_796_796_769))
+    #expect(visits[17].departure == Date(timeIntervalSince1970: 1_796_796_817))
+    #expect(visits[18].arrival == Date(timeIntervalSince1970: 1_796_796_857))
+  }
+
   @Test func latestParametersSkipRealtimeIncapableVisit() throws {
     let context = try makeContext()
     let visit = makeVisit(
@@ -157,12 +193,16 @@ private extension TKRealTimeHandlingTest {
   
 
   func latestResponse(named name: String) throws -> TKAPI.LatestResponse {
+    try decode(TKAPI.LatestResponse.self, named: name)
+  }
+
+  func decode<T: Decodable>(_ type: T.Type, named name: String) throws -> T {
     let url = URL(fileURLWithPath: #filePath)
       .deletingLastPathComponent()      // realtime/
       .deletingLastPathComponent()      // TripKitTests/
       .appendingPathComponent("Data", isDirectory: true)
       .appendingPathComponent(name).appendingPathExtension("json")
-    return try JSONDecoder().decode(TKAPI.LatestResponse.self, from: Data(contentsOf: url))
+    return try JSONDecoder().decode(type, from: Data(contentsOf: url))
   }
 
   func makeDLSEntry(

@@ -44,7 +44,9 @@ public class TKRealTimeFetcher {
   }
   
   /// The `serviceParas` to post, paired with what each answered service should update.
-  struct Updateables {
+  ///
+  /// Unchecked as it holds managed objects, which are only accessed in `perform` of their `context`.
+  struct Updateables: @unchecked Sendable {
     var serviceParas: [[String: Any]] = []
     /// Keyed by `Service.code`; a value per updateable, since one service can appear at several stops.
     var byServiceCode: [String: [Updateable]] = [:]
@@ -143,7 +145,7 @@ public class TKRealTimeFetcher {
     }
   }
   
-  @MainActor
+  /// Call from `perform` of the updateables' context.
   static func update(updateables: Updateables, from response: TKAPI.LatestResponse) {
     for apiService in response.services {
       guard let candidates = updateables.byServiceCode[apiService.code] else {
@@ -154,7 +156,7 @@ public class TKRealTimeFetcher {
       } ?? candidates
       
       for updatable in updatables {
-      let service: Service
+      let service: Service?
       let visit: StopVisits?
       switch updatable {
       case .visit(let updateable):
@@ -164,6 +166,7 @@ public class TKRealTimeFetcher {
         service = updateable
         visit = nil
       }
+      guard let service else { continue }
       
       service.addVehicles(primary: apiService.primaryVehicle, alternatives: apiService.alternativeVehicles)
       
@@ -191,23 +194,33 @@ public class TKRealTimeFetcher {
       } else if !apiService.stops.isEmpty {
         // we want to update all the stops in the service
         service.isRealTime = true
-        let arrivals = apiService.stops.reduce(into: [String: Date]()) { acc, next in
-          acc[next.stopCode] = next.arrival
+        // A stop code isn't enough for services that stop somewhere more than once, such as loops (RM26214),
+        // so match on the stop sequence where both the server and the visit have one.
+        let bySequence = apiService.stops.reduce(into: [String: TKAPI.LatestStop]()) { acc, next in
+          if let sequence = next.stopSequence { acc[sequence] = next }
         }
-        let departures = apiService.stops.reduce(into: [String: Date]()) { acc, next in
-          acc[next.stopCode] = next.departure
+        let byStopCode = apiService.stops.reduce(into: [String: TKAPI.LatestStop]()) { acc, next in
+          acc[next.stopCode] = next
         }
         
         var delay: TimeInterval = 0
         for visit in service.sortedVisits {
           guard let stopCode = visit.stop?.stopCode else { continue }
-          if let newArrival = arrivals[stopCode] {
+          let update: TKAPI.LatestStop?
+          if !bySequence.isEmpty, let sequence = visit.stopSequence {
+            update = bySequence[sequence]
+          } else {
+            update = byStopCode[stopCode]
+          }
+          let newArrival = update?.arrival
+          let newDeparture = update?.departure
+          if let newArrival {
             if let arrival = visit.arrival {
               delay = newArrival.timeIntervalSince(arrival)
             }
             visit.arrival = newArrival
           }
-          if let newDeparture = departures[stopCode] {
+          if let newDeparture {
             if let departure = visit.departure {
               delay = newDeparture.timeIntervalSince(departure)
             }
@@ -215,10 +228,10 @@ public class TKRealTimeFetcher {
             visit.departure = newDeparture
             visit.triggerRealTimeKVO()
           }
-          if arrivals[stopCode] == nil, let arrival = visit.arrival, abs(delay) > 1 {
+          if newArrival == nil, let arrival = visit.arrival, abs(delay) > 1 {
             visit.arrival = arrival.addingTimeInterval(delay)
           }
-          if departures[stopCode] == nil, let departure = visit.departure, abs(delay) > 1 {
+          if newDeparture == nil, let departure = visit.departure, abs(delay) > 1 {
             // use time for KVO
             visit.departure = departure.addingTimeInterval(delay)
             visit.triggerRealTimeKVO()

@@ -1,0 +1,293 @@
+{
+  "modeInfo": {
+    "alt": "bus",
+    "identifier": "pt_pub_bus",
+    "localIcon": "bus"
+  },
+  "realTimeStatus": "IS_REAL_TIME",
+  "realtimeVehicle": {
+    "components": [
+      [
+        {
+          "occupancy": "EMPTY"
+        }
+      ]
+    ],
+    "id": "863918122_B033",
+    "label": "175",
+    "lastUpdate": 1796796650,
+    "location": {
+      "bearing": 288,
+      "lat": -12.37691,
+      "lng": 130.88599
+    },
+    "occupancy": "EMPTY"
+  },
+  "shapes": [
+    {
+      "encodedWaypoints": "|vojAmcz}Wu@Wg@Me@IcAWYGQLOj@IFG\\I\\Kj@Mv@IXObAC\\?\\H`@HXDVCTKVKTKN_@h@EJS\\k@i@o@w@c@aAmBeEaBmDMWOW`@QdCuAb@Id@Gn@KZAP?p@Br@PlEz@NFVuA\\uATcALq@TkAGEAKBGuCq@o@Os@My@S{@Uw@OKAI?q@C{BFeANoBh@iBx@{BtAmB|@YLOL[i@a@_@{@i@cAYu@MiCEKFM?GI@MFGDiAHyAf@{HFe@VaEFmAOIEKSCSCQCyACyBO[CO?O?MBI@QBQFKBG?MES?O@QDYJc@NUHi@b@a@Vk@j@KNs@zASt@MROPSTGDGDQJQFSHw@Rk@Ju@Jy@BkCD?YAc@]kAS]MMII[Oe@S_@KSAOAY?q@Hc@J}@f@]XGJINIDOA{@f@{C|AmCrA{FtCYJgA`@g@RWJYFUBYBY@k@@Aa@AWIWK_@e@gAQk@GUC[AW?U@QDSNWVWf@Wn@]CQJKPAHFvAs@zAs@AQFINALFNGFEn@O`@IV@h@F`@D`@VPXl@lAT`@bA|B~BkAvA{@?GMYa@_AKYa@{@]{@]w@Qo@Gq@_@@_@BaBCcDSUA?i@?i@Ag@]o@[u@Q[z@e@bAi@zBiA|@a@xDoBPIj@[RMzBgAzBiAzBgAzBkA|C_BxAs@zBgA|Aw@NKLCvBhEb@`AJTfAxBbA|B?tB?h@?d@DRDPFPLAJBDBPDZ?dBId@Gd@Ad@Dj@DhDXlJn@nAHv@FxJp@xHf@pDZvDZxEZ|Hf@H?XA\\IFGJEFAL?FBLJLPBHANCHGLGDGVGn@ALKbBATa@jFCRS`DS|CMp@Ih@UbAG\\a@nBOd@S`AANOj@y@vDc@dBGPEXSESEoA[yBc@SGOGWEsBY??@Ew@Qg@Me@IcAWYGQLOj@IFG\\I\\Kj@Mv@IXObAC\\?\\H`@HXDVCTKVKTKN_@h@EJd@Xh@Rj@Nl@N\\BZ?LI",
+      "operator": "CDC Northern Territory",
+      "operatorID": "au-nt-cdc-CDC",
+      "routeID": "24",
+      "serviceColor": {
+        "blue": 172,
+        "green": 66,
+        "red": 0
+      },
+      "serviceDirection": "Casuarina to Casuarina - via Wanguri, Lyons, Muirhead",
+      "serviceName": "Casuarina to Casuarina - via Wanguri, Lyons, Muirhead",
+      "serviceNumber": "24",
+      "serviceShortName": "",
+      "serviceTripID": "863918122_B033",
+      "stops": [
+        {
+          "bearing": 324,
+          "code": "046",
+          "departure": 1796795220,
+          "dropOffOnly": false,
+          "lat": -12.37375,
+          "lng": 130.88327,
+          "name": "Trower Rd after Linton St",
+          "pickUpOnly": true,
+          "stopSequence": "1",
+          "wheelchairAccessible": true
+        },
+        {
+          "arrival": 1796795280,
+          "bearing": 113,
+          "code": "047",
+          "departure": 1796795280,
+          "dropOffOnly": false,
+          "lat": -12.37213,
+          "lng": 130.88206,
+          "name": "9 Scaturchio St",
+          "pickUpOnly": false,
+          "stopSequence": "2",
+          "wheelchairAccessible": true
+        },
+        {
+          "arrival": 1796795460,
+          "bearing": 21,
+          "code": "023",
+          "departure": 1796795460,
+          "dropOffOnly": false,
+          "lat": -12.37349,
+          "lng": 130.88514,
+          "name": "Angelo St before Gsell St",
+          "pickUpOnly": false,
+          "stopSequence": "3",
+          "wheelchairAccessible": true
+        },
+        {
+          "arrival": 1796795520,
+          "bearing": 35,
+          "code": "024",
+          "departure": 1796795520,
+          "dropOffOnly": false,
+          "lat": -12.37057,
+          "lng": 130.88626,
+          "name": "51 Gsell Street",
+          "pickUpOnly": false,
+          "stopSequence": "4",
+          "wheelchairAccessible": true
+        },
+        {
+          "arrival": 1796795700,
+          "bearing": 3,
+          "code": "025",
+          "departure": 1796795700,
+          "dropOffOnly": false,
+          "lat": -12.36608,
+          "lng": 130.88934,
+          "name": "Tambling Tce before Danimila Tce",
+          "pickUpOnly": false,
+          "stopSequence": "5",
+          "wheelchairAccessible": true
+        },
+        {
+          "arrival": 1796795760,
+          "bearing": 341,
+          "code": "643",
+          "departure": 1796795760,
+          "dropOffOnly": false,
+          "lat": -12.3631,
+          "lng": 130.88947,
+          "name": "opp 29 Danamila Terrace",
+          "pickUpOnly": false,
+          "stopSequence": "6",
+          "wheelchairAccessible": true
+        },
+        {
+          "arrival": 1796795940,
+          "bearing": 349,
+          "code": "644",
+          "departure": 1796795940,
+          "dropOffOnly": false,
+          "lat": -12.35965,
+          "lng": 130.88823,
+          "name": "Lyons Community Centre",
+          "pickUpOnly": false,
+          "stopSequence": "7",
+          "wheelchairAccessible": true
+        },
+        {
+          "arrival": 1796796060,
+          "bearing": 153,
+          "code": "841",
+          "departure": 1796796060,
+          "dropOffOnly": false,
+          "lat": -12.35263,
+          "lng": 130.88679,
+          "name": "Dawarra Cres at Bilingga Park",
+          "pickUpOnly": false,
+          "stopSequence": "8",
+          "wheelchairAccessible": true
+        },
+        {
+          "arrival": 1796796120,
+          "bearing": 142,
+          "code": "844",
+          "departure": 1796796120,
+          "dropOffOnly": false,
+          "lat": -12.35605,
+          "lng": 130.88847,
+          "name": "Dawarra Crescent",
+          "pickUpOnly": false,
+          "stopSequence": "9",
+          "wheelchairAccessible": true
+        },
+        {
+          "arrival": 1796796180,
+          "bearing": 43,
+          "code": "655",
+          "departure": 1796796180,
+          "dropOffOnly": false,
+          "lat": -12.35702,
+          "lng": 130.88922,
+          "name": "6 Daldawa Terrace",
+          "pickUpOnly": false,
+          "stopSequence": "10",
+          "wheelchairAccessible": true
+        },
+        {
+          "arrival": 1796796240,
+          "bearing": 147,
+          "code": "980",
+          "departure": 1796796240,
+          "dropOffOnly": false,
+          "lat": -12.35453,
+          "lng": 130.89152,
+          "name": "Fuhrmann St opp Asche St",
+          "pickUpOnly": false,
+          "stopSequence": "11",
+          "wheelchairAccessible": true
+        },
+        {
+          "arrival": 1796796360,
+          "bearing": 214,
+          "code": "979",
+          "departure": 1796796360,
+          "dropOffOnly": false,
+          "lat": -12.36065,
+          "lng": 130.8954,
+          "name": "Asche St after Farquhar St",
+          "pickUpOnly": false,
+          "stopSequence": "12",
+          "wheelchairAccessible": true
+        },
+        {
+          "arrival": 1796796480,
+          "bearing": 187,
+          "code": "843",
+          "departure": 1796796480,
+          "dropOffOnly": false,
+          "lat": -12.3649,
+          "lng": 130.8925,
+          "name": "Lee Point Rd before Fitzmaurice Dve",
+          "pickUpOnly": false,
+          "stopSequence": "13",
+          "wheelchairAccessible": true
+        },
+        {
+          "arrival": 1796796540,
+          "bearing": 203,
+          "code": "421",
+          "departure": 1796796540,
+          "dropOffOnly": false,
+          "lat": -12.37341,
+          "lng": 130.8914,
+          "name": "Lee Point Rd before Bathurst St",
+          "pickUpOnly": false,
+          "stopSequence": "14",
+          "wheelchairAccessible": true
+        },
+        {
+          "arrival": 1796796660,
+          "bearing": 280,
+          "code": "143",
+          "departure": 1796796660,
+          "dropOffOnly": false,
+          "lat": -12.37755,
+          "lng": 130.88961,
+          "name": "58 Vanderlin Dve",
+          "pickUpOnly": false,
+          "stopSequence": "15",
+          "wheelchairAccessible": true
+        },
+        {
+          "arrival": 1796796720,
+          "bearing": 322,
+          "code": "144",
+          "departure": 1796796720,
+          "dropOffOnly": false,
+          "lat": -12.37693,
+          "lng": 130.88581,
+          "name": "28 Vanderlin Dve",
+          "pickUpOnly": false,
+          "stopSequence": "16",
+          "wheelchairAccessible": true
+        },
+        {
+          "arrival": 1796796780,
+          "bearing": 324,
+          "code": "046",
+          "departure": 1796796780,
+          "dropOffOnly": false,
+          "lat": -12.37375,
+          "lng": 130.88327,
+          "name": "Trower Rd after Linton St",
+          "pickUpOnly": false,
+          "stopSequence": "17",
+          "wheelchairAccessible": true
+        },
+        {
+          "arrival": 1796796781,
+          "bearing": 244,
+          "code": "047",
+          "departure": 1796796781,
+          "dropOffOnly": false,
+          "lat": -12.37213,
+          "lng": 130.88206,
+          "name": "9 Scaturchio St",
+          "pickUpOnly": false,
+          "stopSequence": "18",
+          "wheelchairAccessible": true
+        },
+        {
+          "arrival": 1796796840,
+          "code": "900",
+          "dropOffOnly": false,
+          "lat": -12.37298,
+          "lng": 130.8803,
+          "name": "Casuarina Bradshaw Terrace Terminus",
+          "pickUpOnly": false,
+          "stopSequence": "19",
+          "wheelchairAccessible": true
+        }
+      ],
+      "travelled": true,
+      "wheelchairAccessible": true
+    }
+  ],
+  "type": "bus"
+}

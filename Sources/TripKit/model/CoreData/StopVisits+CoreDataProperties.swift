@@ -41,6 +41,9 @@ extension StopVisits {
 
     @NSManaged public var startPlatform: String?
     @NSManaged public var timetableStartPlatform: String?
+
+    /// Tells apart the visits of a stop that a service makes more than once, matching `stopSequence` in `latest.json`. Only compare it for equality.
+    @NSManaged public var stopSequence: String?
   
     @NSManaged public var shapes: Set<Shape>?
     @NSManaged public var stop: StopLocation!

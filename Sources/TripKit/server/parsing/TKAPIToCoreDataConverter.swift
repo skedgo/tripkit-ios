@@ -389,6 +389,9 @@ extension StopVisits {
     if let bearing = model.bearing {
       self.bearing = NSNumber(value: bearing)
     }
+    if let stopSequence = model.stopSequence {
+      self.stopSequence = stopSequence
+    }
     
     if let arrival = model.arrival {
       self.arrival = arrival

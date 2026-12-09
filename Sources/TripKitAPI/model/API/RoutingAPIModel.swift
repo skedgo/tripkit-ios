@@ -437,6 +437,7 @@ extension TKAPI {
     public var relativeDeparture: TimeInterval?
     public var bearing: Int?
     public let wheelchairAccessible: Bool?
+    public let stopSequence: String?
   }
   
   public enum ShapeInstruction: String, Codable, Sendable {
