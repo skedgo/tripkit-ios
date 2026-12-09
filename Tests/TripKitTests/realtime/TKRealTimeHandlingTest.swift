@@ -138,8 +138,11 @@ struct TKRealTimeHandlingTest {
     #expect(TKBuzzInfoProvider.addContent(from: serviceResponse, to: service))
     #expect(service.sortedVisits.count == 19)
 
+    // Built by hand, as `updateables(for:)` skips services that ended a while ago, like this fixture's
+    var updateables = TKRealTimeFetcher.Updateables()
+    updateables.add(["serviceTripID": service.code], for: service, updating: .service(service))
     let response = try latestResponse(named: "latest-darwin-loop-stopSequence")
-    TKRealTimeFetcher.update(updateables: TKRealTimeFetcher.updateables(for: [service]), from: response)
+    TKRealTimeFetcher.update(updateables: updateables, from: response)
 
     let visits = service.sortedVisits
     #expect(visits.map(\.stop.stopCode) == ["046", "047", "023", "024", "025", "643", "644", "841", "844", "655", "980", "979", "843", "421", "143", "144", "046", "047", "900"])
