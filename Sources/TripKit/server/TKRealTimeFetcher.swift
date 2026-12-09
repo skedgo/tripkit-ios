@@ -143,6 +143,23 @@ public class TKRealTimeFetcher {
       case .service: return true
       }
     }
+
+    var scheduledTime: Date? {
+      switch self {
+      case .visit(let visit): return visit.originalTime
+      case .service: return nil
+      }
+    }
+
+    /// A trip ID and stop repeat on every day the trip runs (and twice a day for some loops), but each
+    /// entry answers just one of those runs, so it's applied only to the run scheduled nearest to it (RM26709).
+    static func answered(at time: Date?, among candidates: [Updateable]) -> [Updateable] {
+      guard let time, candidates.count > 1 else { return candidates }
+      let nearest = candidates.min { lhs, rhs in
+        abs(lhs.scheduledTime?.timeIntervalSince(time) ?? .infinity) < abs(rhs.scheduledTime?.timeIntervalSince(time) ?? .infinity)
+      }
+      return nearest.map { [$0] } ?? []
+    }
   }
   
   /// Call from `perform` of the updateables' context.
@@ -152,7 +169,7 @@ public class TKRealTimeFetcher {
         continue
       }
       let updatables = apiService.startStopCode.map { stopCode in
-        candidates.filter { $0.covers(stopCode: stopCode) }
+        Updateable.answered(at: apiService.startTime, among: candidates.filter { $0.covers(stopCode: stopCode) })
       } ?? candidates
       
       for updatable in updatables {

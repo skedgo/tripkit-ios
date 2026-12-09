@@ -90,6 +90,27 @@ struct TKRealTimeHandlingTest {
     #expect(second.departure == Date(timeIntervalSince1970: 1_789_019_222))
   }
 
+  /// Captured from beta on 2026-12-09 (RM26709): Darwin route 11 runs as the same trip ID at 16:23 every
+  /// day, so departures for stop 164 list today's and tomorrow's run under one `Service`. Both are
+  /// requested, but the server only answers today's, which is within its real-time window. Applying
+  /// that to tomorrow's run too showed it as 1436 minutes early.
+  @MainActor @Test func visitRefreshLeavesTheSameTripOnOtherDaysAlone() throws {
+    let context = try makeContext()
+    let today = makeVisit(in: context, stopCode: "164", serviceCode: "863881122_B050",
+                          departure: Date(timeIntervalSince1970: 1_796_799_180))
+    let tomorrow = makeVisit(in: context, stopCode: "164", serviceCode: "863881122_B050",
+                             departure: Date(timeIntervalSince1970: 1_796_885_580))
+    tomorrow.stop = today.stop
+    tomorrow.service = today.service
+    today.service.isRealTimeCapable = true
+
+    let response = try latestResponse(named: "latest-startStopCode-dailyTrip")
+    TKRealTimeFetcher.update(updateables: TKRealTimeFetcher.updateables(for: [today, tomorrow]), from: response)
+
+    #expect(today.departure == Date(timeIntervalSince1970: 1_796_799_456))
+    #expect(tomorrow.departure == Date(timeIntervalSince1970: 1_796_885_580))
+  }
+
   /// The timetable for a stop pair is fed by an `NSFetchedResultsController` over `DLSEntry`
   /// (`NSManagedObjectContext.rx.fetchObjects`), which re-emits whenever a fetched entry's attributes
   /// change. Uses the captured Town Hall → terminus response: a DLS refresh has to reach that consumer.

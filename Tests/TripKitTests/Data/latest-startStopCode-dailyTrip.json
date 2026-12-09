@@ -1,0 +1,49 @@
+{
+  "realTimeStamp": 1796798005,
+  "lastMinute": false,
+  "last5Minutes": false,
+  "last15Minutes": true,
+  "services": [
+    {
+      "serviceTripID": "863881122_B050",
+      "startStopCode": "164",
+      "startTime": 1796799456,
+      "endStopCode": "900",
+      "endTime": 1796799771,
+      "realtimeVehicle": {
+        "lastUpdate": 1796798317,
+        "id": "863881122_B050",
+        "label": "204",
+        "location": { "lat": -12.39518, "lng": 130.86244, "bearing": 268 },
+        "occupancy": "EMPTY",
+        "components": [[{ "occupancy": "EMPTY" }]]
+      }
+    },
+    {
+      "serviceTripID": "863882122_B050",
+      "realtimeVehicleAlternatives": [
+        {
+          "lastUpdate": 1796798317,
+          "id": "863881122_B050",
+          "label": "204",
+          "location": { "lat": -12.39518, "lng": 130.86244, "bearing": 268 },
+          "occupancy": "EMPTY",
+          "components": [[{ "occupancy": "EMPTY" }]]
+        }
+      ]
+    },
+    {
+      "serviceTripID": "863883122_B035",
+      "realtimeVehicleAlternatives": [
+        {
+          "lastUpdate": 1796798317,
+          "id": "863881122_B050",
+          "label": "204",
+          "location": { "lat": -12.39518, "lng": 130.86244, "bearing": 268 },
+          "occupancy": "EMPTY",
+          "components": [[{ "occupancy": "EMPTY" }]]
+        }
+      ]
+    }
+  ]
+}
