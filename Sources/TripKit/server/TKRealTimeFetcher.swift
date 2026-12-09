@@ -156,7 +156,7 @@ public class TKRealTimeFetcher {
       } ?? candidates
       
       for updatable in updatables {
-      let service: Service
+      let service: Service?
       let visit: StopVisits?
       switch updatable {
       case .visit(let updateable):
@@ -166,6 +166,7 @@ public class TKRealTimeFetcher {
         service = updateable
         visit = nil
       }
+      guard let service else { continue }
       
       service.addVehicles(primary: apiService.primaryVehicle, alternatives: apiService.alternativeVehicles)
       
