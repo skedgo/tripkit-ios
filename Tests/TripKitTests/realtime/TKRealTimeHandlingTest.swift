@@ -249,6 +249,34 @@ struct TKRealTimeHandlingTest {
     #expect(visits[18].arrival == Date(timeIntervalSince1970: 1_796_796_857))
   }
 
+  /// 2026-12-10, light rail L2 running about four minutes late: `service.json` has each stop's real-time
+  /// next to its timetabled `arrival` and `departure` (RM26721). Without those, every stop of a real-time
+  /// service read as on time until the first `latest.json` came back.
+  @MainActor @Test func serviceDetailsApplyRealTimeStopTimes() throws {
+    let context = try makeContext()
+    let service = NSEntityDescription.insertNewObject(forEntityName: "Service", into: context) as! Service
+    service.code = "47197-10388:1000"
+
+    let serviceResponse = try decode(TKAPI.ServiceResponse.self, named: "service-sydney-lightrail-realTimeStops")
+    #expect(TKBuzzInfoProvider.addContent(from: serviceResponse, to: service))
+
+    let visits = service.sortedVisits
+    #expect(visits.count == 14)
+
+    // Central Chalmers Street: timetabled to leave at 13:25:55, expected at 13:30:05
+    let central = visits[6]
+    let timetabled = Date(timeIntervalSince1970: 1_796_870_755)
+    #expect(central.stop.stopCode == "2000448")
+    #expect(central.arrival == Date(timeIntervalSince1970: 1_796_870_960))
+    #expect(central.departure == Date(timeIntervalSince1970: 1_796_871_005))
+    #expect(central.originalTime == timetabled)
+    #expect(central.realTimeStatus == .late(minutes: 5, after: timetabled))
+
+    // The last stop only has an arrival
+    #expect(visits[13].arrival == Date(timeIntervalSince1970: 1_796_872_042))
+    #expect(visits[13].originalTime == Date(timeIntervalSince1970: 1_796_871_660))
+  }
+
   @Test func latestParametersSkipRealtimeIncapableVisit() throws {
     let context = try makeContext()
     let visit = makeVisit(
