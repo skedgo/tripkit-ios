@@ -226,7 +226,7 @@ public class TKRealTimeFetcher {
           acc[next.stopCode] = next
         }
         
-        var delay: TimeInterval = 0
+        // The server projects delays onto stops it has no prediction for, so stops it leaves out keep their times
         for visit in service.sortedVisits {
           guard let stopCode = visit.stop?.stopCode else { continue }
           let update: TKAPI.LatestStop?
@@ -235,28 +235,12 @@ public class TKRealTimeFetcher {
           } else {
             update = byStopCode[stopCode]
           }
-          let newArrival = update?.arrival
-          let newDeparture = update?.departure
-          if let newArrival {
-            if let arrival = visit.arrival {
-              delay = newArrival.timeIntervalSince(arrival)
-            }
+          if let newArrival = update?.arrival {
             visit.arrival = newArrival
           }
-          if let newDeparture {
-            if let departure = visit.departure {
-              delay = newDeparture.timeIntervalSince(departure)
-            }
+          if let newDeparture = update?.departure {
             // use time for KVO
             visit.departure = newDeparture
-            visit.triggerRealTimeKVO()
-          }
-          if newArrival == nil, let arrival = visit.arrival, abs(delay) > 1 {
-            visit.arrival = arrival.addingTimeInterval(delay)
-          }
-          if newDeparture == nil, let departure = visit.departure, abs(delay) > 1 {
-            // use time for KVO
-            visit.departure = departure.addingTimeInterval(delay)
             visit.triggerRealTimeKVO()
           }
         }
