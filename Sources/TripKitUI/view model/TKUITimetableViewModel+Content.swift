@@ -271,10 +271,7 @@ extension TKUITimetableViewModel {
   
   static func fetchRealtimeUpdates(departures: Driver<[StopVisits]>) -> Observable<TKRealTimeUpdateProgress<Void>> {
     
-    return Observable<Int>
-      .interval(Constants.realTimeRefreshInterval, scheduler: MainScheduler.instance)
-      .startWith(0) // update immediately while visible
-      .withLatestFrom(departures)
+    return realTimeTriggers(for: departures.asObservable(), every: Constants.realTimeRefreshInterval, scheduler: MainScheduler.instance)
       .flatMapLatest { departures -> Observable<TKRealTimeUpdateProgress<Void>> in
         guard let region = departures.first?.stop.region else { return .empty() }
         return TKRealTimeFetcher.rx
@@ -299,6 +296,24 @@ extension TKUITimetableViewModel {
   fileprivate enum FetchError: Error {
     case unknownError
   }
+}
+
+extension TKUITimetableViewModel {
+
+  /// Each time real-time should be fetched, with the latest content.
+  static func realTimeTriggers<Content>(for content: Observable<Content>, every interval: DispatchTimeInterval, scheduler: SchedulerType) -> Observable<Content> {
+    // Start the clock once there's content, as it usually arrives after the timetable appears, and the first
+    // update would otherwise only come an interval later
+    content
+      .take(1)
+      .flatMap { _ in
+        Observable<Int>
+          .interval(interval, scheduler: scheduler)
+          .startWith(0)
+      }
+      .withLatestFrom(content)
+  }
+
 }
 
 extension Reactive where Base: TKRealTimeFetcher {
