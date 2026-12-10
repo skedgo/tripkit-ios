@@ -33,6 +33,7 @@ extension Service {
     @NSManaged public var progenitor: Service?
     @NSManaged var segments: Set<SegmentReference>?
     @NSManaged public var shape: Shape?
+    @NSManaged public var textColor: TKColor?
     @NSManaged public var vehicle: Vehicle?
     @NSManaged public var vehicleAlternatives: Set<Vehicle>?
     @NSManaged public var visits: Set<StopVisits>?

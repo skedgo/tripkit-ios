@@ -28,6 +28,8 @@ extension TKUITripOverviewViewModel {
   
   struct Line: Equatable {
     let color: UIColor?
+    /// Readable on `color`, if the backend picked one
+    var textColor: UIColor? = nil
   }
   
   enum Item: Equatable {
@@ -428,7 +430,7 @@ fileprivate extension TKSegment {
   
   var line: TKUITripOverviewViewModel.Line? {
     guard !isStationary, !isWalking else { return nil }
-    return TKUITripOverviewViewModel.Line(color: color)
+    return TKUITripOverviewViewModel.Line(color: color, textColor: tripSegmentModeTextColor)
   }
 }
 

@@ -284,7 +284,8 @@ public class TKUITripSegmentsView : UIView {
         if showRoute {
           if let title {
             let background = color ?? .tkLabelPrimary
-            add(PillView(text: title, font: badgeFont, textColor: background.isDark ? .tkLabelOnDark : .tkLabelOnLight, backgroundColor: background))
+            let textColor = background.badgeTextColor(preferred: color != nil ? segment.tripSegmentModeTextColor : nil)
+            add(PillView(text: title, font: badgeFont, textColor: textColor, backgroundColor: background))
           } else if let color {
             let dot = UIView(frame: .init(x: 0, y: 0, width: 10, height: 10))
             dot.backgroundColor = color
@@ -495,6 +496,7 @@ extension TKUITripSegmentsView {
   /// What this view reads of a segment, captured when configuring
   fileprivate struct Snapshot: TKUITripSegmentDisplayable {
     let tripSegmentModeColor: TKColor?
+    let tripSegmentModeTextColor: TKColor?
     let tripSegmentModeImage: TKImage?
     let tripSegmentModeImageURL: URL?
     let tripSegmentModeImageIsTemplate: Bool
@@ -512,6 +514,7 @@ extension TKUITripSegmentsView {
 
     init(_ segment: TKUITripSegmentDisplayable) {
       tripSegmentModeColor = segment.tripSegmentModeColor
+      tripSegmentModeTextColor = segment.tripSegmentModeTextColor
       tripSegmentModeImage = segment.tripSegmentModeImage
       tripSegmentModeImageURL = segment.tripSegmentModeImageURL
       tripSegmentModeImageIsTemplate = segment.tripSegmentModeImageIsTemplate

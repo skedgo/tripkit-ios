@@ -160,7 +160,7 @@ extension TKUITimetableViewModel {
     var lines: Set<TKUITimetableAccessoryView.Line> = []
     for visit in visits {
       guard let text = visit.service.number else { continue }
-      let line = TKUITimetableAccessoryView.Line(text: text, color: visit.service.color)
+      let line = TKUITimetableAccessoryView.Line(text: text, color: visit.service.color, textColor: visit.service.textColor)
       lines.insert(line)
     }
     return Array(lines).sorted { $0.text < $1.text }

@@ -21,6 +21,8 @@ struct TKUIDepartureCellContent {
   
   var serviceShortName: String?
   var serviceColor: UIColor?
+  /// Readable on `serviceColor`, as the backend picked it
+  var serviceTextColor: UIColor? = nil
   var serviceIsCanceled: Bool
   var serviceOperatorName: String?
 
@@ -115,8 +117,7 @@ extension TKUIDepartureCell {
     
     serviceShortNameLabel.text = dataSource.serviceShortName
     let serviceColor = dataSource.serviceColor ?? .tkLabelPrimary
-    let textColor: UIColor = serviceColor.isDark ? .tkLabelOnDark : .tkLabelOnLight
-    serviceShortNameLabel.textColor = textColor
+    serviceShortNameLabel.textColor = serviceColor.badgeTextColor(preferred: dataSource.serviceTextColor)
     serviceColorView.backgroundColor = serviceColor
     
     titleLabel.attributedText = dataSource.timeText

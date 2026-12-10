@@ -338,6 +338,7 @@ public final class TKRoutingParser {
             
             // always update these as those might be new or updated, as long as they didn't get deleted
             service.color = apiReference.serviceColor?.color ?? service.color
+            service.textColor = apiReference.serviceTextColor?.color ?? service.textColor
             service.frequency = apiReference.frequency.map(NSNumber.init) ?? service.frequency
             service.lineName = apiReference.lineName ?? service.lineName
             service.direction = apiReference.direction ?? service.direction

@@ -13,6 +13,9 @@ import TripKit
 public protocol TKUITripSegmentDisplayable {
   
   var tripSegmentModeColor: TKColor? { get }
+
+  /// Readable on `tripSegmentModeColor`, for the route number on top of it
+  var tripSegmentModeTextColor: TKColor? { get }
   
   var tripSegmentModeImage: TKImage? { get }
   
@@ -75,6 +78,7 @@ public protocol TKUITripSegmentDisplayable {
 
 public extension TKUITripSegmentDisplayable {
   var tripSegmentModeColor: TKColor? { nil }
+  var tripSegmentModeTextColor: TKColor? { nil }
   var tripSegmentModeImage: TKImage? { nil }
   var tripSegmentModeImageURL: URL? { nil }
   var tripSegmentModeImageIsTemplate: Bool { false }

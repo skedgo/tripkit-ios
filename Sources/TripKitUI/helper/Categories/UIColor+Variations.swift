@@ -38,4 +38,10 @@ extension UIColor {
     let rgba = self.rgba
     return (rgba.r + rgba.g + rgba.b) * rgba.a <= 1.75 // mid-range colours are dark, too
   }
+
+  /// Colour for text on a badge of this colour, such as a route number. Prefer
+  /// the one the backend picked, as `isDark` misjudges some colours.
+  func badgeTextColor(preferred: UIColor?) -> UIColor {
+    preferred ?? (isDark ? .tkLabelOnDark : .tkLabelOnLight)
+  }
 }
