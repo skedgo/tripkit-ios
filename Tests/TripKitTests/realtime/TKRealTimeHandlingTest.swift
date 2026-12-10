@@ -249,6 +249,43 @@ struct TKRealTimeHandlingTest {
     #expect(visits[18].arrival == Date(timeIntervalSince1970: 1_796_796_857))
   }
 
+  /// The server projects delays onto stops it has no prediction for, so stops it leaves out keep what they had.
+  @MainActor @Test func serviceRefreshOnlyMovesPredictedStops() throws {
+    let context = try makeContext()
+    let service = NSEntityDescription.insertNewObject(forEntityName: "Service", into: context) as! Service
+    service.code = "47197-10388:1000"
+
+    let serviceResponse = try decode(TKAPI.ServiceResponse.self, named: "service-sydney-lightrail-realTimeStops")
+    #expect(TKBuzzInfoProvider.addContent(from: serviceResponse, to: service))
+
+    var updateables = TKRealTimeFetcher.Updateables()
+    updateables.add(["serviceTripID": service.code], for: service, updating: .service(service))
+    let response = try latestResponse(json: """
+      {
+        "services": [
+          {
+            "serviceTripID": "47197-10388:1000",
+            "stops": [
+              { "stopCode": "2021102", "stopSequence": "5", "arrival": 1796870568, "departure": 1796870613 }
+            ]
+          }
+        ]
+      }
+      """)
+    TKRealTimeFetcher.update(updateables: updateables, from: response)
+
+    let visits = service.sortedVisits
+    #expect(visits[4].stop.stopCode == "2021102")
+    #expect(visits[4].arrival == Date(timeIntervalSince1970: 1_796_870_568))
+    #expect(visits[4].departure == Date(timeIntervalSince1970: 1_796_870_613))
+
+    // Before and after it, the real-time from `service.json` stays
+    #expect(visits[3].departure == Date(timeIntervalSince1970: 1_796_870_236))
+    #expect(visits[5].arrival == Date(timeIntervalSince1970: 1_796_870_775))
+    #expect(visits[5].departure == Date(timeIntervalSince1970: 1_796_870_785))
+    #expect(visits[13].arrival == Date(timeIntervalSince1970: 1_796_872_042))
+  }
+
   /// 2026-12-10, light rail L2 running about four minutes late: `service.json` has each stop's real-time
   /// next to its timetabled `arrival` and `departure` (RM26721). Without those, every stop of a real-time
   /// service read as on time until the first `latest.json` came back.
