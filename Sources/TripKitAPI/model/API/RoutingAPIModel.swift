@@ -433,6 +433,10 @@ extension TKAPI {
 
     @OptionalISO8601OrSecondsSince1970 public var arrival: Date?
     @OptionalISO8601OrSecondsSince1970 public var departure: Date?
+    /// Real-time for this stop, next to `arrival` and `departure`, which stay the timetable. Only in
+    /// `service.json`, and only where the server already holds real-time for the stop.
+    @OptionalISO8601OrSecondsSince1970 public var realTimeArrival: Date?
+    @OptionalISO8601OrSecondsSince1970 public var realTimeDeparture: Date?
     public var relativeArrival: TimeInterval?
     public var relativeDeparture: TimeInterval?
     public var bearing: Int?

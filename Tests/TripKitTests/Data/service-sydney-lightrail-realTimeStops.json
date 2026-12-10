@@ -1,0 +1,264 @@
+{
+  "shapes": [
+    {
+      "travelled": true,
+      "encodedWaypoints": "bm_nEgdbz[DVCTARATGRGTAPATCTCTCTARARCTATCTCRATATCRCTATCRATCTATCRCRCTATATCTARCRCTATCTCRATCTCRARATCTCTKx@ATCTCTARCRGRMLQBQ?SCOCQCQCQAQCQAQCQAOCQCQCQCQAQCQAQCOCQCQAQCQCQAQCQAQEOAQCQASCQAQCQEQAQCOAQCQAQCQAQCQCQAQAQAOCQAQAQEQAQCQAQCQAQ@ODOHOJOLMJg@h@MHMLOJMLMHSHODQDODQFOFOFOHOFOFQHQFOFOHOFOFOHOHOHOFQHOJOHMJMJMLOJKNMLMNINKNKNIPKPGPIPIRGNKRGPIRGNKRGPINGRKPGRKNGPIRIPKNKNMJOHODQFOLKNGNIRERGRGPGRGRERGPIRERGRERIPERGRGRGRUx@GRERIRGREPGRGRIPGPKPIPKPINIPKPILKPIPINKPIPIPGPIRERIRGPGRIPGRINIRIPKLKPKNMLKNKLMNKNKLMNKNKLMPKLMNKNMLKNKLMNKNKLMNKNMLKLMLMNKJONMLKLMLMJQJMHQFOFOFQBQBQ@QBQ@Q@Q@Q@O@Q?Q@Q@Q@Q@Q@S@QDQ@QBQ@Q@QBO@QDQ@Q@QBQ@QBQ@QBQ@OBQBQ@QBQ@Q@QBQ@QDQ@O@QBQ@QBQ@QBQBSBQ@OBQ@QBQ@Q@QDQ@QBQ@QBQ@O@QBQBQBQ@Q@QBQ@QBQ@ODQ@Q@QBQ@QBQ@y@FQ@OBQ@QBQ?Q?Q?Q@SDQBQ@QBOBQBQDQ@QBQBOBQBQDQBQ@QBOBQHOFMHOLKLIPKPGRKNGPIRINIRIPIPGPKPGRIPGPIPERGTEPATCTCRCTATATARCTARCTCTATATAPCTCTATCT?TCPCTATCTATCTARARCTCTATCT?RCTCRATCTCRATETEPERGRGRGRIPERIRERGRGPIPGRKNGPIRGRINGRIRGPIPIPIPIPKPGPIRGNIRGPIRYv@GPIRGPIRGNIRGRIRGNGRGRGRGPGRGRGRGRGPGRGPGRGPGRGRGRGPIRERGRGRGPGPIRGRINKPKNINKPIPINKPGRKPINIPIPIPKPGPMLMLQDOBQ?Q?QAQ?QCOGOKOKOKMIMMOIMMOIo@c@OKMKOKMKOKOKMKOIOEQ?QBQBQBOHMLIPKPGPIPIPGRKNGPKRGNKRGPKPGNKRGPINIRIPKPINKPIPINKPGPKNGR]t@KPGPKPKLQFQAOEQEQEOEQCQGQEQCOEQGQEOCQEQEOEQEOEQCQGOEQAQCQAQCQAQCq@GQAQEOCQCQCOEQGQCQCOEQCQGOCSEQCOGQCQEOCQEQGOCQEQCOGQEQCOEQCQGOEQEQEQGOEQEOGQCQEOCQEQEQEOCQCQAQCQCQAQAu@IQAQAQAQAQAQEQAQAQ?Q?Q?Q?Q?S?Q@Q?Q@Q?Q?QBQ?Q?Q?s@?Q?Q@Q?Q?Q?Q?Q?Q@Q?Q?Q?Q?Q?Q?Q?Q?Q?Q?Q?Q?Q?Q?Q?Q?Q?Q?Q?S?Q?QAQ?QAQAQAQAQAQAQAQ?QAQCQAQAQAQAQAQAQAQ?QAQAy@EQAO?QAQAQAQAQAQCQAQAQAQ?QASAQAQAQAQAQAQCQ?QAQAQAQAQ?q@EQCQAQ?QAQAQ?QAQAQ?QAQ?QAQ?SAQAQCOGQEOGOIOIOKOGOIOIOIOGOKOIOIMMES?U@U@U@S?U@U@S@UBU@U@S@U@U?UF[",
+      "stops": [
+        {
+          "lat": -33.91713,
+          "lng": 151.24052,
+          "code": "2031201",
+          "name": "Randwick Light Rail",
+          "bearing": 279,
+          "wheelchairAccessible": true,
+          "pickUpOnly": true,
+          "dropOffOnly": false,
+          "departure": 1796869740,
+          "realTimeDeparture": 1796869740,
+          "stopSequence": "1"
+        },
+        {
+          "lat": -33.91641,
+          "lng": 151.23553,
+          "code": "2031200",
+          "name": "UNSW High Street Light Rail",
+          "bearing": 357,
+          "wheelchairAccessible": true,
+          "pickUpOnly": false,
+          "dropOffOnly": false,
+          "arrival": 1796869850,
+          "departure": 1796869855,
+          "realTimeArrival": 1796869848,
+          "realTimeDeparture": 1796869878,
+          "stopSequence": "2"
+        },
+        {
+          "lat": -33.91056,
+          "lng": 151.23518,
+          "code": "2031198",
+          "name": "Wansey Road Light Rail",
+          "bearing": 310,
+          "wheelchairAccessible": true,
+          "pickUpOnly": false,
+          "dropOffOnly": false,
+          "arrival": 1796869975,
+          "departure": 1796869980,
+          "realTimeArrival": 1796870020,
+          "realTimeDeparture": 1796870030,
+          "stopSequence": "3"
+        },
+        {
+          "lat": -33.90523,
+          "lng": 151.22882,
+          "code": "2031196",
+          "name": "Royal Randwick Light Rail",
+          "bearing": 329,
+          "wheelchairAccessible": true,
+          "pickUpOnly": false,
+          "dropOffOnly": false,
+          "arrival": 1796870125,
+          "departure": 1796870135,
+          "realTimeArrival": 1796870226,
+          "realTimeDeparture": 1796870236,
+          "stopSequence": "4"
+        },
+        {
+          "lat": -33.89378,
+          "lng": 151.22174,
+          "code": "2021102",
+          "name": "Moore Park Light Rail",
+          "bearing": 300,
+          "wheelchairAccessible": true,
+          "pickUpOnly": false,
+          "dropOffOnly": false,
+          "arrival": 1796870365,
+          "departure": 1796870410,
+          "realTimeArrival": 1796870508,
+          "realTimeDeparture": 1796870553,
+          "stopSequence": "5"
+        },
+        {
+          "lat": -33.88814,
+          "lng": 151.21185,
+          "code": "2010109",
+          "name": "Surry Hills Light Rail",
+          "bearing": 313,
+          "wheelchairAccessible": true,
+          "pickUpOnly": false,
+          "dropOffOnly": false,
+          "arrival": 1796870570,
+          "departure": 1796870580,
+          "realTimeArrival": 1796870775,
+          "realTimeDeparture": 1796870785,
+          "stopSequence": "6"
+        },
+        {
+          "lat": -33.88419,
+          "lng": 151.2076,
+          "code": "2000448",
+          "name": "Central Chalmers Street Light Rail",
+          "bearing": 320,
+          "wheelchairAccessible": true,
+          "pickUpOnly": false,
+          "dropOffOnly": false,
+          "arrival": 1796870710,
+          "departure": 1796870755,
+          "realTimeArrival": 1796870960,
+          "realTimeDeparture": 1796871005,
+          "stopSequence": "7"
+        },
+        {
+          "lat": -33.88147,
+          "lng": 151.20531,
+          "code": "2000446",
+          "name": "Haymarket Light Rail",
+          "bearing": 5,
+          "wheelchairAccessible": true,
+          "pickUpOnly": false,
+          "dropOffOnly": false,
+          "arrival": 1796870875,
+          "departure": 1796870885,
+          "realTimeArrival": 1796871144,
+          "realTimeDeparture": 1796871154,
+          "stopSequence": "8"
+        },
+        {
+          "lat": -33.87861,
+          "lng": 151.20555,
+          "code": "2000444",
+          "name": "Chinatown Light Rail",
+          "bearing": 16,
+          "wheelchairAccessible": true,
+          "pickUpOnly": false,
+          "dropOffOnly": false,
+          "arrival": 1796871025,
+          "departure": 1796871035,
+          "realTimeArrival": 1796871315,
+          "realTimeDeparture": 1796871325,
+          "stopSequence": "9"
+        },
+        {
+          "lat": -33.87388,
+          "lng": 151.20686,
+          "code": "2000459",
+          "name": "Town Hall Light Rail",
+          "bearing": 2,
+          "wheelchairAccessible": true,
+          "pickUpOnly": false,
+          "dropOffOnly": false,
+          "arrival": 1796871150,
+          "departure": 1796871190,
+          "realTimeArrival": 1796871496,
+          "realTimeDeparture": 1796871536,
+          "stopSequence": "10"
+        },
+        {
+          "lat": -33.8716,
+          "lng": 151.20693,
+          "code": "2000457",
+          "name": "QVB Light Rail",
+          "bearing": 3,
+          "wheelchairAccessible": true,
+          "pickUpOnly": false,
+          "dropOffOnly": false,
+          "arrival": 1796871260,
+          "departure": 1796871270,
+          "realTimeArrival": 1796871623,
+          "realTimeDeparture": 1796871633,
+          "stopSequence": "11"
+        },
+        {
+          "lat": -33.86668,
+          "lng": 151.20713,
+          "code": "2000455",
+          "name": "Wynyard Light Rail",
+          "bearing": 8,
+          "wheelchairAccessible": true,
+          "pickUpOnly": false,
+          "dropOffOnly": false,
+          "arrival": 1796871375,
+          "departure": 1796871385,
+          "realTimeArrival": 1796871782,
+          "realTimeDeparture": 1796871792,
+          "stopSequence": "12"
+        },
+        {
+          "lat": -33.86412,
+          "lng": 151.20745,
+          "code": "2000452",
+          "name": "Bridge Street Light Rail",
+          "bearing": 45,
+          "wheelchairAccessible": true,
+          "pickUpOnly": false,
+          "dropOffOnly": false,
+          "arrival": 1796871445,
+          "departure": 1796871450,
+          "realTimeArrival": 1796871881,
+          "realTimeDeparture": 1796871886,
+          "stopSequence": "13"
+        },
+        {
+          "lat": -33.8615,
+          "lng": 151.21005,
+          "code": "2000449",
+          "name": "Circular Quay Light Rail",
+          "wheelchairAccessible": true,
+          "pickUpOnly": false,
+          "dropOffOnly": false,
+          "arrival": 1796871660,
+          "realTimeArrival": 1796872042,
+          "stopSequence": "14"
+        }
+      ],
+      "operator": "Sydney Light Rail",
+      "operatorID": "au-nsw-lightrail-cbd-SLR",
+      "serviceTripID": "47197-10388:1000",
+      "serviceName": "Randwick Line",
+      "serviceNumber": "L2",
+      "serviceShortName": "",
+      "serviceDirection": "Circular Quay",
+      "routeID": "1001_L2",
+      "serviceColor": {
+        "red": 221,
+        "green": 30,
+        "blue": 37
+      },
+      "bicycleAccessible": true,
+      "wheelchairAccessible": true
+    }
+  ],
+  "type": "tram",
+  "modeInfo": {
+    "identifier": "pt_pub_tram",
+    "alt": "tram",
+    "localIcon": "tram",
+    "color": {
+      "red": 220,
+      "green": 17,
+      "blue": 49
+    }
+  },
+  "realTimeStatus": "IS_REAL_TIME",
+  "realtimeVehicle": {
+    "lastUpdate": 1796870310,
+    "id": "47197-10388:1000",
+    "label": "X07-X51",
+    "location": {
+      "lat": -33.90373,
+      "lng": 151.22588,
+      "bearing": 303
+    },
+    "wifi": false,
+    "components": [
+      [
+        {
+          "wifi": false,
+          "airConditioned": true,
+          "wheelchairAccessible": true,
+          "wheelchairSeats": 1,
+          "model": "CitadisX05"
+        }
+      ]
+    ]
+  }
+}

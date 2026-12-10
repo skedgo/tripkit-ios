@@ -409,13 +409,21 @@ extension StopVisits {
       return
     }
     
-    triggerRealTimeKVO()
-      
     // keep original time before we touch it with real-time data
     originalTime = departure ?? arrival
 
     // frequency-based entries don't have times, so they don't have a region-day either
     adjustRegionDay()
+
+    // Otherwise every stop of a real-time service reads as on time until `latest.json` is back
+    if let realTimeArrival = model.realTimeArrival {
+      arrival = realTimeArrival
+    }
+    if let realTimeDeparture = model.realTimeDeparture {
+      departure = realTimeDeparture
+    }
+
+    triggerRealTimeKVO()
   }
 }
 
