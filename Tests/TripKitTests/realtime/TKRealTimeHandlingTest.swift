@@ -90,6 +90,96 @@ struct TKRealTimeHandlingTest {
     #expect(second.departure == Date(timeIntervalSince1970: 1_789_019_222))
   }
 
+  /// Captured from beta on 2026-12-09 (RM26709): Darwin route 11 runs as the same trip ID at 16:23 every
+  /// day, so departures for stop 164 list today's and tomorrow's run under one `Service`. Both are
+  /// requested, but the server only answers today's, which is within its real-time window. Applying
+  /// that to tomorrow's run too showed it as 1436 minutes early.
+  @MainActor @Test func visitRefreshLeavesTheSameTripOnOtherDaysAlone() throws {
+    let context = try makeContext()
+    let today = makeVisit(in: context, stopCode: "164", serviceCode: "863881122_B050",
+                          departure: Date(timeIntervalSince1970: 1_796_799_180))
+    let tomorrow = makeVisit(in: context, stopCode: "164", serviceCode: "863881122_B050",
+                             departure: Date(timeIntervalSince1970: 1_796_885_580))
+    tomorrow.stop = today.stop
+    tomorrow.service = today.service
+    today.service.isRealTimeCapable = true
+
+    let response = try latestResponse(named: "latest-startStopCode-dailyTrip")
+    TKRealTimeFetcher.update(updateables: TKRealTimeFetcher.updateables(for: [today, tomorrow]), from: response)
+
+    #expect(today.departure == Date(timeIntervalSince1970: 1_796_799_456))
+    #expect(tomorrow.departure == Date(timeIntervalSince1970: 1_796_885_580))
+  }
+
+  /// Different destination pairs can represent the same departure. Match each reply to its
+  /// destination before choosing the run.
+  @MainActor @Test func dlsRefreshMatchesEachDestinationOfTheSameRun() throws {
+    let context = try makeContext()
+    let scheduled = Date(timeIntervalSince1970: 1_789_018_870)
+    let (first, second, tomorrowFirst, tomorrowSecond) = makeTwoDestinationsOverTwoDays(in: context, scheduled: scheduled)
+
+    let response = try latestResponse(json: """
+      {
+        "services": [
+          {
+            "serviceTripID": "47197-10470:1000",
+            "startStopCode": "2000459",
+            "startTime": 1789019118,
+            "endStopCode": "2000450",
+            "endTime": 1789019657
+          },
+          {
+            "serviceTripID": "47197-10470:1000",
+            "startStopCode": "2000459",
+            "startTime": 1789019118,
+            "endStopCode": "2000460",
+            "endTime": 1789019957
+          }
+        ]
+      }
+      """)
+    let entries: Set<DLSEntry> = [first, second, tomorrowFirst, tomorrowSecond]
+    TKRealTimeFetcher.update(updateables: TKRealTimeFetcher.updateables(for: entries), from: response)
+
+    #expect(first.departure == Date(timeIntervalSince1970: 1_789_019_118))
+    #expect(first.arrival == Date(timeIntervalSince1970: 1_789_019_657))
+    #expect(second.departure == Date(timeIntervalSince1970: 1_789_019_118))
+    #expect(second.arrival == Date(timeIntervalSince1970: 1_789_019_957))
+    #expect(tomorrowFirst.departure == scheduled.addingTimeInterval(86400))
+    #expect(tomorrowFirst.arrival == scheduled.addingTimeInterval(87000))
+    #expect(tomorrowSecond.departure == scheduled.addingTimeInterval(86400))
+    #expect(tomorrowSecond.arrival == scheduled.addingTimeInterval(87300))
+  }
+
+  /// Without an arrival, the server leaves out `endStopCode` too, so the reply can't be matched to a
+  /// destination. It then applies to every entry of the run it answers, keeping each one's duration.
+  @MainActor @Test func dlsRefreshWithoutDestinationUpdatesEveryEntryOfTheRun() throws {
+    let context = try makeContext()
+    let scheduled = Date(timeIntervalSince1970: 1_789_018_870)
+    let (first, second, tomorrowFirst, tomorrowSecond) = makeTwoDestinationsOverTwoDays(in: context, scheduled: scheduled)
+
+    let response = try latestResponse(json: """
+      {
+        "services": [
+          {
+            "serviceTripID": "47197-10470:1000",
+            "startStopCode": "2000459",
+            "startTime": 1789019118
+          }
+        ]
+      }
+      """)
+    let entries: Set<DLSEntry> = [first, second, tomorrowFirst, tomorrowSecond]
+    TKRealTimeFetcher.update(updateables: TKRealTimeFetcher.updateables(for: entries), from: response)
+
+    #expect(first.departure == Date(timeIntervalSince1970: 1_789_019_118))
+    #expect(first.arrival == Date(timeIntervalSince1970: 1_789_019_118 + 600))
+    #expect(second.departure == Date(timeIntervalSince1970: 1_789_019_118))
+    #expect(second.arrival == Date(timeIntervalSince1970: 1_789_019_118 + 900))
+    #expect(tomorrowFirst.departure == scheduled.addingTimeInterval(86400))
+    #expect(tomorrowSecond.departure == scheduled.addingTimeInterval(86400))
+  }
+
   /// The timetable for a stop pair is fed by an `NSFetchedResultsController` over `DLSEntry`
   /// (`NSManagedObjectContext.rx.fetchObjects`), which re-emits whenever a fetched entry's attributes
   /// change. Uses the captured Town Hall → terminus response: a DLS refresh has to reach that consumer.
@@ -203,6 +293,35 @@ private extension TKRealTimeHandlingTest {
       .appendingPathComponent("Data", isDirectory: true)
       .appendingPathComponent(name).appendingPathExtension("json")
     return try JSONDecoder().decode(type, from: Data(contentsOf: url))
+  }
+
+  func latestResponse(json: String) throws -> TKAPI.LatestResponse {
+    try JSONDecoder().decode(TKAPI.LatestResponse.self, from: Data(json.utf8))
+  }
+
+  /// One run from the same stop to two destinations, today and the same time tomorrow, all on one service.
+  func makeTwoDestinationsOverTwoDays(
+    in context: NSManagedObjectContext,
+    scheduled: Date
+  ) -> (DLSEntry, DLSEntry, DLSEntry, DLSEntry) {
+    let first = makeDLSEntry(in: context, stopCode: "2000459", endStopCode: "2000450",
+                             serviceCode: "47197-10470:1000", departure: scheduled,
+                             arrival: scheduled.addingTimeInterval(600))
+    let second = makeDLSEntry(in: context, stopCode: "2000459", endStopCode: "2000460",
+                              serviceCode: "47197-10470:1000", departure: scheduled,
+                              arrival: scheduled.addingTimeInterval(900))
+    let tomorrowFirst = makeDLSEntry(in: context, stopCode: "2000459", endStopCode: "2000450",
+                                     serviceCode: "47197-10470:1000", departure: scheduled.addingTimeInterval(86400),
+                                     arrival: scheduled.addingTimeInterval(87000))
+    let tomorrowSecond = makeDLSEntry(in: context, stopCode: "2000459", endStopCode: "2000460",
+                                      serviceCode: "47197-10470:1000", departure: scheduled.addingTimeInterval(86400),
+                                      arrival: scheduled.addingTimeInterval(87300))
+    for entry in [second, tomorrowFirst, tomorrowSecond] {
+      entry.stop = first.stop
+      entry.service = first.service
+    }
+    first.service.isRealTimeCapable = true
+    return (first, second, tomorrowFirst, tomorrowSecond)
   }
 
   func makeDLSEntry(

@@ -135,13 +135,38 @@ public class TKRealTimeFetcher {
     case visit(StopVisits)
     case service(Service)
 
-    /// The server returns one entry per requested `startStopCode`, all sharing a `serviceTripID`,
-    /// so an entry that names a stop may only be applied to the visit at that stop.
-    func covers(stopCode: String) -> Bool {
+    /// The server returns one entry per requested `startStopCode` (and `endStopCode`), all sharing a
+    /// `serviceTripID`, so an entry that names stops may only be applied to the visit at those stops.
+    func covers(_ apiService: TKAPI.LatestService) -> Bool {
       switch self {
-      case .visit(let visit): return visit.stop?.stopCode == stopCode
-      case .service: return true
+      case .visit(let visit):
+        if let startStopCode = apiService.startStopCode, visit.stop?.stopCode != startStopCode {
+          return false
+        }
+        if let endStopCode = apiService.endStopCode, let entry = visit as? DLSEntry {
+          return entry.endStop.stopCode == endStopCode
+        }
+        return true
+      case .service:
+        return true
       }
+    }
+
+    var scheduledTime: Date? {
+      switch self {
+      case .visit(let visit): return visit.originalTime
+      case .service: return nil
+      }
+    }
+
+    /// A trip ID and stop repeat on every day the trip runs (and twice a day for some loops), but each
+    /// entry answers just one of those runs, so it's applied only to the run scheduled nearest to it (RM26709).
+    /// Entries of that run to different destinations tie, and all keep it.
+    static func answered(at time: Date?, among candidates: [Updateable]) -> [Updateable] {
+      guard let time else { return candidates }
+      let distance = { (candidate: Updateable) in abs(candidate.scheduledTime?.timeIntervalSince(time) ?? .infinity) }
+      guard let nearest = candidates.map(distance).min() else { return [] }
+      return candidates.filter { distance($0) == nearest }
     }
   }
   
@@ -151,9 +176,7 @@ public class TKRealTimeFetcher {
       guard let candidates = updateables.byServiceCode[apiService.code] else {
         continue
       }
-      let updatables = apiService.startStopCode.map { stopCode in
-        candidates.filter { $0.covers(stopCode: stopCode) }
-      } ?? candidates
+      let updatables = Updateable.answered(at: apiService.startTime, among: candidates.filter { $0.covers(apiService) })
       
       for updatable in updatables {
       let service: Service?

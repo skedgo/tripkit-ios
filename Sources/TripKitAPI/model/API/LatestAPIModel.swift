@@ -21,6 +21,10 @@ extension TKAPI {
     public let startStopCode: String?
 
     @OptionalISO8601OrSecondsSince1970 public var startTime: Date?
+
+    /// Set when the request supplied an `endStopCode` and the server has an `endTime` for it.
+    public let endStopCode: String?
+
     @OptionalISO8601OrSecondsSince1970 public var endTime: Date?
     
     public let primaryVehicle: Vehicle?
@@ -33,6 +37,7 @@ extension TKAPI {
       case code = "serviceTripID"
       case startStopCode
       case startTime
+      case endStopCode
       case endTime
       case stops
       case primaryVehicle = "realtimeVehicle"
