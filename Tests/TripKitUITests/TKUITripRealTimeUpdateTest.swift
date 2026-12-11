@@ -87,7 +87,7 @@ struct TKUITripRealTimeUpdateTest {
 
 extension TKUITripRealTimeUpdateTest {
 
-  private static let fixture = "routing-pt-realtime"
+  nonisolated private static let fixture = "routing-pt-realtime"
 
   private func fixtureJSON(_ fixture: String = Self.fixture) throws -> [String: Any] {
     let url = URL(fileURLWithPath: #filePath)

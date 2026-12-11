@@ -131,6 +131,11 @@ extension TKSegment {
     // Prefer service colour over that of the mode itself.
     return service?.color ?? modeInfo?.color
   }
+
+  public var tripSegmentModeTextColor: TKColor? {
+    guard isPublicTransport, service?.color != nil else { return nil }
+    return service?.textColor
+  }
   
   public var tripSegmentModeImageURL: URL? {
     return imageURL(for: .listMainMode)
