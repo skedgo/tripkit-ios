@@ -21,7 +21,6 @@ struct TKUIDepartureCellContent {
   
   var serviceShortName: String?
   var serviceColor: UIColor?
-  /// Readable on `serviceColor`, as the backend picked it
   var serviceTextColor: UIColor? = nil
   var serviceIsCanceled: Bool
   var serviceOperatorName: String?

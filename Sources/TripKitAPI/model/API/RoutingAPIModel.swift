@@ -151,7 +151,6 @@ extension TKAPI {
     // Public transport
     public var serviceTripID: String?
     public var serviceColor: RGBColor?
-    /// Readable on `serviceColor`, for the service number on top of it
     public var serviceTextColor: RGBColor?
     public var frequency: Int?
     public var lineName: String?

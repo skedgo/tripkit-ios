@@ -14,7 +14,6 @@ public protocol TKUITripSegmentDisplayable {
   
   var tripSegmentModeColor: TKColor? { get }
 
-  /// Readable on `tripSegmentModeColor`, for the route number on top of it
   var tripSegmentModeTextColor: TKColor? { get }
   
   var tripSegmentModeImage: TKImage? { get }

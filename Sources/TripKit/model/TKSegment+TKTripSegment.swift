@@ -132,7 +132,6 @@ extension TKSegment {
     return service?.color ?? modeInfo?.color
   }
 
-  /// Readable on `tripSegmentModeColor` if that's the service's colour
   public var tripSegmentModeTextColor: TKColor? {
     guard isPublicTransport, service?.color != nil else { return nil }
     return service?.textColor

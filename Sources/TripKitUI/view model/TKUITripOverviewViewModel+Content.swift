@@ -28,7 +28,6 @@ extension TKUITripOverviewViewModel {
   
   struct Line: Equatable {
     let color: UIColor?
-    /// Readable on `color`, if the backend picked one
     var textColor: UIColor? = nil
   }
   
