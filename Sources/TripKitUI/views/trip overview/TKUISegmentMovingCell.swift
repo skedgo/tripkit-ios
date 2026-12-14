@@ -72,12 +72,7 @@ extension TKUISegmentMovingCell {
   
   func configure(with item: TKUITripOverviewViewModel.MovingItem, for card: TKUITripOverviewCard) {
     let hasLine = item.connection?.color != nil
-    let modeImageColor: UIColor
-    switch item.connection?.color?.isDark {
-    case .some(true): modeImageColor = .tkLabelOnDark
-    case .some(false): modeImageColor = .tkLabelOnLight
-    case nil: modeImageColor = .tkLabelSecondary
-    }
+    let modeImageColor = item.connection?.color?.badgeTextColor(preferred: item.connection?.textColor) ?? .tkLabelSecondary
     
     modeImage.setImage(with: item.iconURL, asTemplate: item.iconIsTemplate, placeholder: item.icon)
     modeImage.tintColor = modeImageColor

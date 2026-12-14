@@ -15,6 +15,7 @@ class TKUITimetableAccessoryView: UIView {
   struct Line: Hashable {
     let text: String
     var color: UIColor? = nil
+    var textColor: UIColor? = nil
     var faded: Bool = false
   }
   
@@ -171,7 +172,7 @@ extension TKUIServiceNumberCell {
     numberLabel.text = line.text
     
     if let serviceColor = line.color {
-      numberLabel.textColor = serviceColor.isDark ? .tkLabelOnDark : .tkLabelOnLight
+      numberLabel.textColor = serviceColor.badgeTextColor(preferred: line.textColor)
       wrapperView.backgroundColor = serviceColor
     } else {
       numberLabel.textColor = .tkBackgroundNotClear

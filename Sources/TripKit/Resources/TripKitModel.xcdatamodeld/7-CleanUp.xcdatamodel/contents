@@ -85,6 +85,7 @@
         <attribute name="number" optional="YES" attributeType="String"/>
         <attribute name="operatorID" optional="YES" attributeType="String"/>
         <attribute name="operatorName" optional="YES" attributeType="String"/>
+        <attribute name="textColor" optional="YES" attributeType="Transformable" valueTransformerName="TKColorValueTransformer"/>
         <relationship name="continuation" optional="YES" minCount="1" maxCount="1" deletionRule="Nullify" destinationEntity="Service" inverseName="progenitor" inverseEntity="Service"/>
         <relationship name="progenitor" optional="YES" minCount="1" maxCount="1" deletionRule="Nullify" destinationEntity="Service" inverseName="continuation" inverseEntity="Service"/>
         <relationship name="segments" optional="YES" toMany="YES" deletionRule="Nullify" destinationEntity="SegmentReference" inverseName="service" inverseEntity="SegmentReference"/>

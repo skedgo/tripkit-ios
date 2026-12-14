@@ -1,0 +1,275 @@
+{
+  "embarkationStops": [
+    {
+      "stopCode": "7172001",
+      "services": [
+        {
+          "startTime": 1797120300,
+          "serviceTripID": "441117-TL2026-TL_S_Su-Sunday-006",
+          "serviceName": "Bicheno to Hobart",
+          "serviceDirection": "Hobart",
+          "serviceNumber": "737",
+          "serviceColor": {
+            "red": 255,
+            "green": 255,
+            "blue": 0
+          },
+          "serviceTextColor": {
+            "red": 0,
+            "green": 0,
+            "blue": 0
+          },
+          "routeID": "737-213",
+          "operatorID": "au-tas-statewide-TL",
+          "operator": "Tassielink",
+          "mode": "bus",
+          "searchString": "St Georges Square, Tasman Hwy; Tasman Hwy opp Midway Point Park and Ride; Cambridge Rd at Electra Pl; Cambridge Rd after Banks St; Warrane Primary School, Cambridge Rd; Cambridge Rd before Binalong Rd; Cambridge Rd after Paige Ct; Gordons Hill Rd after Cambridge Rd; Rosny Park Interchange Bligh St; Rosny College, Rosny Hill Rd; Tasman Hwy opp Rose Bay High School; Liverpool St opp UTAS; Hobart Interchange, Collins St; Hobart Interchange Elizabeth St",
+          "modeInfo": {
+            "identifier": "pt_pub_bus",
+            "alt": "bus",
+            "localIcon": "bus"
+          },
+          "realTimeStatus": "INCAPABLE"
+        },
+        {
+          "startTime": 1797124500,
+          "serviceTripID": "628265-KI2026-KI_S_Su-Sunday-011",
+          "serviceName": "Sorell to Hobart",
+          "serviceDirection": "Hobart City",
+          "serviceNumber": "731",
+          "serviceColor": {
+            "red": 255,
+            "green": 255,
+            "blue": 255
+          },
+          "serviceTextColor": {
+            "red": 0,
+            "green": 0,
+            "blue": 0
+          },
+          "routeID": "731-270",
+          "operatorID": "au-tas-statewide-KIN",
+          "operator": "Kinetic",
+          "mode": "bus",
+          "searchString": "St Georges Square, Tasman Hwy; Penna Rd opp Midway Point Park and Ride; Penna Rd after View St; Penna Rd after McKinly St; Flyway Island Park, Bay Rd; Reynolds Rd opp Faber St; Lake Vue Pde after Boundary St; Suncrest St at Third Av; First Av before Beach Rd; Midway Point Park and Ride, Fenton St; Kennedy Dr before Bungana Way; Bungana Way opp Lockheed Pl; Cambridge Homemaker Centre, Bungana Way; Kennedy Dr at Stanton Pl; Kennedy Dr opp Spark Dr; Cambridge Rd before Maxwells Rd; Cambridge Rd opp Cambridge Primary School; Cambridge Rd at Camrise Dr; Cambridge Rd after Ayres Ct; 817 Cambridge Rd; Cambridge Rd at Electra Pl; Warrane Primary School, Cambridge Rd; Cambridge Rd before Binalong Rd; Cambridge Rd after Paige Ct; Gordons Hill Rd after Cambridge Rd; Rosny Park Interchange Bligh St; Rosny College, Rosny Hill Rd; Tasman Hwy opp Rose Bay High School; Liverpool St opp UTAS; Hobart Interchange, Collins St",
+          "modeInfo": {
+            "identifier": "pt_pub_bus",
+            "alt": "bus",
+            "localIcon": "bus"
+          },
+          "realTimeStatus": "INCAPABLE"
+        },
+        {
+          "startTime": 1797127200,
+          "serviceTripID": "628228-KI2026-KI_S_Su-Sunday-011",
+          "serviceName": "Sorell to Hobart",
+          "serviceDirection": "Hobart City",
+          "serviceNumber": "731",
+          "serviceColor": {
+            "red": 255,
+            "green": 255,
+            "blue": 255
+          },
+          "serviceTextColor": {
+            "red": 0,
+            "green": 0,
+            "blue": 0
+          },
+          "routeID": "731-270",
+          "operatorID": "au-tas-statewide-KIN",
+          "operator": "Kinetic",
+          "mode": "bus",
+          "searchString": "St Georges Square, Tasman Hwy; Penna Rd opp Midway Point Park and Ride; Penna Rd after View St; Penna Rd after McKinly St; Flyway Island Park, Bay Rd; Reynolds Rd opp Faber St; Lake Vue Pde after Boundary St; Suncrest St at Third Av; First Av before Beach Rd; Midway Point Park and Ride, Fenton St; Kennedy Dr before Bungana Way; Bungana Way opp Lockheed Pl; Cambridge Homemaker Centre, Bungana Way; Kennedy Dr at Stanton Pl; Kennedy Dr opp Spark Dr; Cambridge Rd before Maxwells Rd; Cambridge Rd opp Cambridge Primary School; Cambridge Rd at Camrise Dr; Cambridge Rd after Ayres Ct; 817 Cambridge Rd; Cambridge Rd at Electra Pl; Warrane Primary School, Cambridge Rd; Cambridge Rd before Binalong Rd; Cambridge Rd after Paige Ct; Gordons Hill Rd after Cambridge Rd; Rosny Park Interchange Bligh St; Rosny College, Rosny Hill Rd; Tasman Hwy opp Rose Bay High School; Liverpool St opp UTAS; Hobart Interchange, Collins St",
+          "modeInfo": {
+            "identifier": "pt_pub_bus",
+            "alt": "bus",
+            "localIcon": "bus"
+          },
+          "realTimeStatus": "INCAPABLE"
+        },
+        {
+          "startTime": 1797129960,
+          "serviceTripID": "628266-KI2026-KI_S_Su-Sunday-011",
+          "serviceName": "Carlton to Hobart",
+          "serviceDirection": "Dodges Ferry & Carlton",
+          "serviceNumber": "732",
+          "serviceColor": {
+            "red": 255,
+            "green": 255,
+            "blue": 255
+          },
+          "serviceTextColor": {
+            "red": 0,
+            "green": 0,
+            "blue": 0
+          },
+          "routeID": "732-270",
+          "operatorID": "au-tas-statewide-KIN",
+          "operator": "Kinetic",
+          "mode": "bus",
+          "searchString": "Forcett, Lewisham Rd at Quarry Rd; Lewisham, Lewisham Scenic Dr before Gregory St; Lewisham, Lewisham Scenic Dr at Mary St; Lewisham, Lewisham Scenic Dr after Lewis Ct; Dodges Ferry, Old Forcett Rd before Rantons Rd; Old Forcett Rd after Dodges Ferry Primary School; Carlton, Carlton River Rd before Carlton Ct",
+          "modeInfo": {
+            "identifier": "pt_pub_bus",
+            "alt": "bus",
+            "localIcon": "bus"
+          },
+          "realTimeStatus": "INCAPABLE"
+        }
+      ]
+    }
+  ],
+  "parentStops": [
+    {
+      "lat": -42.78014,
+      "lng": 147.56299,
+      "timezone": "Australia/Hobart",
+      "city": "AU.TAS.Hobart",
+      "address": "Station Lane Park and Ride",
+      "region": "AU_TAS_Tasmania",
+      "id": "pt_pub|AU_TAS_Tasmania|AU_TAS_Tasmania-P7172001",
+      "name": "Station Lane Park and Ride",
+      "code": "AU_TAS_Tasmania-P7172001",
+      "popularity": 172,
+      "services": "",
+      "stopCode": "AU_TAS_Tasmania-P7172001",
+      "modeInfo": {
+        "identifier": "pt_pub_bus",
+        "alt": "bus",
+        "localIcon": "bus"
+      },
+      "children": [
+        {
+          "lat": -42.78014,
+          "lng": 147.56299,
+          "timezone": "Australia/Hobart",
+          "city": "AU.TAS.Hobart",
+          "address": "Station Lane Park and Ride",
+          "region": "AU_TAS_Tasmania",
+          "id": "pt_pub|AU_TAS_Tasmania|7172001",
+          "name": "Station Lane Park and Ride",
+          "code": "7172001",
+          "zoneID": "TL3HB",
+          "lang": "eng",
+          "popularity": 172,
+          "services": "",
+          "stopCode": "7172001",
+          "modeInfo": {
+            "identifier": "pt_pub_bus",
+            "alt": "bus",
+            "localIcon": "bus"
+          },
+          "shortName": " ",
+          "platformCode": " ",
+          "stopType": "bus",
+          "publicTransportMode": "pt_pub_bus",
+          "class": "StopLocation"
+        }
+      ],
+      "stopType": "bus",
+      "publicTransportMode": "pt_pub_bus",
+      "class": "StopLocation"
+    }
+  ],
+  "stops": [
+    {
+      "lat": -42.78014,
+      "lng": 147.56299,
+      "timezone": "Australia/Hobart",
+      "city": "AU.TAS.Hobart",
+      "address": "Station Lane Park and Ride",
+      "region": "AU_TAS_Tasmania",
+      "id": "pt_pub|AU_TAS_Tasmania|AU_TAS_Tasmania-P7172001",
+      "name": "Station Lane Park and Ride",
+      "code": "AU_TAS_Tasmania-P7172001",
+      "popularity": 172,
+      "services": "",
+      "stopCode": "AU_TAS_Tasmania-P7172001",
+      "modeInfo": {
+        "identifier": "pt_pub_bus",
+        "alt": "bus",
+        "localIcon": "bus"
+      },
+      "children": [
+        {
+          "lat": -42.78014,
+          "lng": 147.56299,
+          "timezone": "Australia/Hobart",
+          "city": "AU.TAS.Hobart",
+          "address": "Station Lane Park and Ride",
+          "region": "AU_TAS_Tasmania",
+          "id": "pt_pub|AU_TAS_Tasmania|7172001",
+          "name": "Station Lane Park and Ride",
+          "code": "7172001",
+          "zoneID": "TL3HB",
+          "lang": "eng",
+          "popularity": 172,
+          "services": "",
+          "stopCode": "7172001",
+          "modeInfo": {
+            "identifier": "pt_pub_bus",
+            "alt": "bus",
+            "localIcon": "bus"
+          },
+          "shortName": " ",
+          "platformCode": " ",
+          "stopType": "bus",
+          "publicTransportMode": "pt_pub_bus",
+          "class": "StopLocation"
+        }
+      ],
+      "stopType": "bus",
+      "publicTransportMode": "pt_pub_bus",
+      "class": "StopLocation"
+    }
+  ],
+  "parentInfo": {
+    "lat": -42.78014,
+    "lng": 147.56299,
+    "timezone": "Australia/Hobart",
+    "city": "AU.TAS.Hobart",
+    "address": "Station Lane Park and Ride",
+    "region": "AU_TAS_Tasmania",
+    "id": "pt_pub|AU_TAS_Tasmania|AU_TAS_Tasmania-P7172001",
+    "name": "Station Lane Park and Ride",
+    "code": "AU_TAS_Tasmania-P7172001",
+    "popularity": 172,
+    "services": "",
+    "stopCode": "AU_TAS_Tasmania-P7172001",
+    "modeInfo": {
+      "identifier": "pt_pub_bus",
+      "alt": "bus",
+      "localIcon": "bus"
+    },
+    "children": [
+      {
+        "lat": -42.78014,
+        "lng": 147.56299,
+        "timezone": "Australia/Hobart",
+        "city": "AU.TAS.Hobart",
+        "address": "Station Lane Park and Ride",
+        "region": "AU_TAS_Tasmania",
+        "id": "pt_pub|AU_TAS_Tasmania|7172001",
+        "name": "Station Lane Park and Ride",
+        "code": "7172001",
+        "zoneID": "TL3HB",
+        "lang": "eng",
+        "popularity": 172,
+        "services": "",
+        "stopCode": "7172001",
+        "modeInfo": {
+          "identifier": "pt_pub_bus",
+          "alt": "bus",
+          "localIcon": "bus"
+        },
+        "shortName": " ",
+        "platformCode": " ",
+        "stopType": "bus",
+        "publicTransportMode": "pt_pub_bus",
+        "class": "StopLocation"
+      }
+    ],
+    "stopType": "bus",
+    "publicTransportMode": "pt_pub_bus",
+    "class": "StopLocation"
+  }
+}

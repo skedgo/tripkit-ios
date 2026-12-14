@@ -43,6 +43,7 @@ extension TKAPI {
     public let name: String?
     public let direction: String?
     public let color: RGBColor?
+    public let textColor: RGBColor?
     public let modeInfo: TKModeInfo
 
     @DefaultEmptyArray public var alertHashCodes: [Int]
@@ -74,6 +75,7 @@ extension TKAPI {
       
       case operatorName = "operator"
       case color = "serviceColor"
+      case textColor = "serviceTextColor"
       case number = "serviceNumber"
       case name = "serviceName"
       case direction = "serviceDirection"

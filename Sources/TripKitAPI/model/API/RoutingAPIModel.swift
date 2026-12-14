@@ -151,6 +151,7 @@ extension TKAPI {
     // Public transport
     public var serviceTripID: String?
     public var serviceColor: RGBColor?
+    public var serviceTextColor: RGBColor?
     public var frequency: Int?
     public var lineName: String?
     public var direction: String?
@@ -182,6 +183,7 @@ extension TKAPI {
       case bookingHashCode
       case serviceTripID
       case serviceColor
+      case serviceTextColor
       case frequency
       case lineName = "serviceName"
       case direction = "serviceDirection"

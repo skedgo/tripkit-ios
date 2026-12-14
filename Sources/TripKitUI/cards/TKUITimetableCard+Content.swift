@@ -35,6 +35,7 @@ extension TKUIDepartureCellContent {
       modeName: service.modeTitle ?? "",
       serviceShortName: service.number,
       serviceColor: serviceColor,
+      serviceTextColor: serviceColor != nil ? service.textColor : nil,
       serviceIsCanceled: service.isCanceled,
       serviceOperatorName: TKUITimetableCard.config.showOperatorNames ? service.operatorName : nil,
       accessibilityLabel: embarkation.accessibilityDescription(includeRealTime: true),

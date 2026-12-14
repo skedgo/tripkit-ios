@@ -81,7 +81,7 @@ extension TKUIServiceTitleView {
     serviceOperatorLabel.isHidden = model.serviceOperatorName == nil
 
     if let serviceColor = model.serviceColor {
-      serviceShortNameLabel.textColor = serviceColor.isDark ? .tkLabelOnDark : .tkLabelOnLight
+      serviceShortNameLabel.textColor = serviceColor.badgeTextColor(preferred: model.serviceTextColor)
       serviceColorView.backgroundColor = serviceColor
     } else {
       serviceShortNameLabel.textColor = .tkBackgroundNotClear

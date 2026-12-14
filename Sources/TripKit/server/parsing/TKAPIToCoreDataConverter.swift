@@ -98,6 +98,7 @@ extension Service {
     direction = model.direction
     code = model.serviceTripID
     color = model.color?.color
+    textColor = model.textColor?.color
     modeInfo = model.modeInfo
     operatorName = model.operatorName
     
