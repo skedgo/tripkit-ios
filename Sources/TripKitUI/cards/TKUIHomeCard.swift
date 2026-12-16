@@ -61,14 +61,18 @@ open class TKUIHomeCard: TKUITableCard {
     )
 
     let tableStyle: UITableView.Style
+    let title: CardTitle
     if #available(iOS 26, *) {
       tableStyle = .insetGrouped
+      // The list scrolls under the search bar, with a scroll edge effect
+      title = .customExtended(TKUIHomeHeaderBar(headerView: headerView))
     } else {
       tableStyle = .plain
+      title = .custom(headerView, dismissButton: nil)
     }
     
     super.init(
-      title: .custom(headerView, dismissButton: nil),
+      title: title,
       style: tableStyle,
       mapManager: theMapManager,
       initialPosition: initialPosition
@@ -100,7 +104,20 @@ open class TKUIHomeCard: TKUITableCard {
     
     self.tableView = tableView
     
+#if compiler(>=6.2) // Xcode 26 proxy
+    if #available(iOS 26, *) {
+      let edgeInteraction = UIScrollEdgeElementContainerInteraction()
+      edgeInteraction.scrollView = tableView
+      edgeInteraction.edge = .top
+      headerView.addInteraction(edgeInteraction)
+      tableView.topEdgeEffect.isHidden = false
+      tableView.topEdgeEffect.style = .soft
+    }
+#endif
+
     let dataSource = RxTableViewSectionedAnimatedDataSource<TKUIHomeViewModel.Section>(
+      // Rows and sections fade in and out where they are, rather than sliding
+      animationConfiguration: AnimationConfiguration(insertAnimation: .fade, reloadAnimation: .fade, deleteAnimation: .fade),
       configureCell: { [weak self] _, tv, ip, item -> UITableViewCell in
         var fallback: UITableViewCell { UITableViewCell(style: .default, reuseIdentifier: nil) }
         
@@ -116,6 +133,11 @@ open class TKUIHomeCard: TKUITableCard {
             TKUIAutocompletionResultView(item: searchItem) { [weak self] in
               self?.cellAccessoryTapped.onNext(.search($0))
             }
+          }
+          if #available(iOS 26, *) {
+            // Like the component cells, rather than the fill iOS uses on glass,
+            // which makes them grey when the sheet is partly raised
+            cell.backgroundColor = .tkBackgroundNotClear
           }
           return cell
           
@@ -229,6 +251,15 @@ open class TKUIHomeCard: TKUITableCard {
     homeMapManager.onHomeCardAppearance(true)
     
     super.willAppear(animated: animated)
+  }
+  
+  open override func shouldToggleSeparator(show: Bool, offset: CGFloat) -> Bool {
+    if #available(iOS 26, *) {
+      // The search bar's scroll edge effect separates it from the list
+      return false
+    } else {
+      return super.shouldToggleSeparator(show: show, offset: offset)
+    }
   }
   
   open override func didAppear(animated: Bool) {
