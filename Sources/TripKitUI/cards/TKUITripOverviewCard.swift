@@ -67,8 +67,8 @@ public class TKUITripOverviewCard: TKUITableCard {
   private let disposeBag = DisposeBag()
   
   private let alternativesTapped = PublishSubject<IndexPath>()
-  private let alertsToggled = PublishSubject<Bool>()
-  private let isVisible = BehaviorSubject<Bool>(value: false)
+  let alertsToggled = PublishSubject<Bool>()
+  let isVisible = BehaviorSubject<Bool>(value: false)
   
   // The trip being presented may be changing as a result of user actions
   // in the MxM card, e.g., selecting a different departures , therefore,
@@ -79,7 +79,7 @@ public class TKUITripOverviewCard: TKUITableCard {
   
   private weak var tripTitle: TKUITripTitleView?
   
-  private lazy var notificationFooterView = TKUINotificationView.newInstance()
+  lazy var notificationFooterView = TKUINotificationView.newInstance()
   
   var tripMapManager: TKUITripMapManager? { mapManager as? TKUITripMapManager }
 
@@ -167,7 +167,9 @@ public class TKUITripOverviewCard: TKUITableCard {
     viewModel.sections
       .drive(tableView.rx.items(dataSource: dataSource))
       .disposed(by: disposeBag)
-    
+
+    bindNotificationSwitch()
+
     viewModel.refreshMap
       .emit(onNext: { [weak tripMapManager] trip in
         // Important to update the map, too, as template hash codes can change
@@ -350,27 +352,6 @@ extension TKUITripOverviewCard {
       notificationView.frame.size.width = tableView.frame.width      
       notificationView.updateAvailableKinds(notifications, includeTimeToLeaveNotification: includeTimeToLeaveNotification)
       notificationView.backgroundColor = tableView.backgroundColor
-
-      // Footer => View Model
-      // It's important here to use `controlEvent(.valueChanged)` and not
-      // `value` as `value` will fire just from initialisation, and this
-      // shouldn't be treated as a user action.
-      notificationView.notificationSwitch.rx.controlEvent(.valueChanged)
-        .subscribe(onNext: { [weak self, weak notificationView] isOn in
-          guard let self, let notificationView else { return }
-          self.alertsToggled.onNext(notificationView.notificationSwitch.isOn)
-        })
-        .disposed(by: disposeBag)
-      
-      // View Model => Toggle button
-      // Update button state to reflect external changes, e.g., when toggled
-      // via some other means or when another trip gets monitored instead.
-      viewModel.notificationsEnabled
-        .drive(onNext: { [weak notificationView] isOn in
-          notificationView?.notificationSwitch.isOn = isOn
-        })
-        .disposed(by: disposeBag)
-
       stackView.addArrangedSubview(notificationView)
     }
     
@@ -407,6 +388,32 @@ extension TKUITripOverviewCard {
     tableView.tableFooterView = stackView
   }
   
+  /// Bound once, as `showFooter` runs whenever the card appears and reuses the
+  /// same switch; binding there made one tap toggle alerts several times.
+  private func bindNotificationSwitch() {
+    let notificationSwitch = notificationFooterView.notificationSwitch!
+
+    // Footer => View Model
+    // It's important here to use `controlEvent(.valueChanged)` and not
+    // `value` as `value` will fire just from initialisation, and this
+    // shouldn't be treated as a user action.
+    notificationSwitch.rx.controlEvent(.valueChanged)
+      .subscribe(onNext: { [weak self, weak notificationSwitch] in
+        guard let self, let notificationSwitch else { return }
+        self.alertsToggled.onNext(notificationSwitch.isOn)
+      })
+      .disposed(by: disposeBag)
+
+    // View Model => Toggle button
+    // Update button state to reflect external changes, e.g., when toggled
+    // via some other means or when another trip gets monitored instead.
+    viewModel.notificationsEnabled
+      .drive(onNext: { [weak notificationSwitch] isOn in
+        notificationSwitch?.isOn = isOn
+      })
+      .disposed(by: disposeBag)
+  }
+
   private func presentAttributions(for sources: [TKAPI.DataAttribution], sender: Any?) {
     let attributor = TKUIAttributionTableViewController(attributions: sources)    
     let navigator = UINavigationController(rootViewController: attributor)
