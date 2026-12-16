@@ -20,15 +20,18 @@ extension TKAutocompletionResult {
   }
   
   public static func image(for type: Icon) -> TKImage {
-    switch type {
-    case .calendar: return TKStyleManager.image(named: "icon-search-calendar")
-    case .city: return TKStyleManager.image(named: "icon-search-city")
-    case .contact: return TKStyleManager.image(named: "icon-search-contact")
-    case .currentLocation: return TKStyleManager.image(named: "icon-search-currentlocation")
-    case .favorite: return TKStyleManager.image(named: "icon-search-favourite")
-    case .history: return TKStyleManager.image(named: "icon-search-history")
-    case .pin: return TKStyleManager.image(named: "icon-search-pin")
+    // SF Symbols, which take the colour and follow the text size where
+    // they're shown; the image assets are for where symbols aren't available
+    let (symbol, asset): (String, String) = switch type {
+    case .calendar:         ("calendar", "icon-search-calendar")
+    case .city:             ("building.2", "icon-search-city")
+    case .contact:          ("person", "icon-search-contact")
+    case .currentLocation:  ("location.fill", "icon-search-currentlocation")
+    case .favorite:         ("star", "icon-search-favourite")
+    case .history:          ("clock", "icon-search-history")
+    case .pin:              ("mappin", "icon-search-pin")
     }
+    return TKStyleManager.image(systemName: symbol) ?? TKStyleManager.image(named: asset)
   }
   
 }
