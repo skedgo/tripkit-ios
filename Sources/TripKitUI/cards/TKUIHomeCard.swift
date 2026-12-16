@@ -134,6 +134,7 @@ open class TKUIHomeCard: TKUITableCard {
               self?.cellAccessoryTapped.onNext(.search($0))
             }
           }
+          .margins(.all, 0) // the view uses the margins of iOS's subtitle cell
           if #available(iOS 26, *) {
             // Like the component cells, rather than the fill iOS uses on glass,
             // which makes them grey when the sheet is partly raised
