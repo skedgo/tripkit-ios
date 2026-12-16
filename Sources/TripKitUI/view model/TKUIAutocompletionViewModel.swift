@@ -87,7 +87,10 @@ class TKUIAutocompletionViewModel {
       if let provided = completion.accessoryButtonImage {
         return provided
       } else if provider?.allowLocationInfoButton == true, TKUICustomization.shared.locationInfoTapHandler != nil {
-        return UIImage(systemName: "info.circle")?.withRenderingMode(.alwaysTemplate)
+        // The same image as iOS's detail button, i.e., `UIButton(type: .detailDisclosure)`,
+        // so that the info button looks like the one of a standard table view cell
+        return UIImage(systemName: "info.circle", withConfiguration: UIImage.SymbolConfiguration(textStyle: .body, scale: .large))?
+          .withRenderingMode(.alwaysTemplate)
       } else {
         return nil
       }
