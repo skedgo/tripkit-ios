@@ -38,30 +38,31 @@ extension UIColor {
   
   // MARK: - Background
   
-  static let tripgoBackground          = UIColor(named: "TKBackground", in: .tripKit, compatibleWith: nil)!
-  static let tripgoBackgroundSecondary = UIColor(named: "TKBackgroundSecondary", in: .tripKit, compatibleWith: nil)!
+  // iOS's grouped pair, as content in `.tkBackground` sits on `.tkBackgroundSecondary`,
+  // e.g., cells on a card, and is the lighter of the two in dark mode.
+  static let tripgoBackground          = UIColor.plain(.secondarySystemGroupedBackground)
+  static let tripgoBackgroundSecondary = UIColor.plain(.systemGroupedBackground)
+  
+  /// The same colour, for every appearance, but as a plain colour. iOS draws
+  /// its own background colours differently on the glass of a sheet that's
+  /// partly raised, e.g., making them lighter, so cards would look different
+  /// at half height than when fully raised.
+  private static func plain(_ color: UIColor) -> UIColor {
+    UIColor { traits in color.resolvedColor(with: traits) }
+  }
   static let tripgoBackgroundTile      = UIColor.tkBackground
   static let tripgoBackgroundBelowTile = UIColor.tkBackgroundSecondary
   static let tripgoBackgroundGrouped   = UIColor.tkBackgroundSecondary
   static let tripgoBarSecondary = UIColor(named: "TKBarSecondary", in: .tripKit, compatibleWith: nil)!
   
-  static let tripgoBackgroundSelected: UIColor = {
-    return UIColor { traits in
-      switch traits.userInterfaceStyle {
-      case .dark:
-        return #colorLiteral(red: 0.2274509804, green: 0.2274509804, blue: 0.2352941176, alpha: 1)
-      case _:
-        return #colorLiteral(red: 0.8196078431, green: 0.8196078431, blue: 0.8392156863, alpha: 1)
-      }
-    }
-  }()
+  static let tripgoBackgroundSelected = UIColor.systemGray4
   
   // MARK: - Labels
   
-  static let tripgoLabelPrimary     = UIColor(named: "TKLabelPrimary", in: .tripKit, compatibleWith: nil)!
-  static let tripgoLabelSecondary   = UIColor(named: "TKLabelSecondary", in: .tripKit, compatibleWith: nil)!
-  static let tripgoLabelTertiary    = UIColor(named: "TKLabelTertiary", in: .tripKit, compatibleWith: nil)!
-  static let tripgoLabelQuarternary = UIColor(named: "TKLabelQuarternary", in: .tripKit, compatibleWith: nil)!
+  static let tripgoLabelPrimary     = UIColor.label
+  static let tripgoLabelSecondary   = UIColor.secondaryLabel
+  static let tripgoLabelTertiary    = UIColor.tertiaryLabel
+  static let tripgoLabelQuarternary = UIColor.quaternaryLabel
   
   // MARK: - States
     
