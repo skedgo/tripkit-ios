@@ -10,6 +10,10 @@ import Foundation
 
 extension Loc {
   
+  public static var Copy: String {
+    return NSLocalizedString("Copy", tableName: "TripKit", bundle: .tripKit, comment: "Menu action to copy something, e.g., an address, to the clipboard")
+  }
+  
   public static var SearchForDestination: String {
     return NSLocalizedString("Search for destination", tableName: "TripKit", bundle: .tripKit, comment: "")
   }

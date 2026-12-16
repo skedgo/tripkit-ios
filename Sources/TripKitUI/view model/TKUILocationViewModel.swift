@@ -54,7 +54,7 @@ extension TKUILocationViewModel {
       items.append(.init(
         id: "main-address",
         title: address,
-        image: .iconPin
+        image: TKStyleManager.image(systemName: "mappin.circle") ?? .iconPin
       ))
     }
     

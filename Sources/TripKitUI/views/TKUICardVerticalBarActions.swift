@@ -104,7 +104,9 @@ final class TKUICardActionsView: UIView {
   ///   - binding: Kept alive for as long as this view
   ///   - collapsesWithPlainActions: Whether to collapse when the plain actions
   ///     are left out, i.e., when all actions are plain ones
-  init<C, M>(content: UIView, binding: TKUICardVerticalBarActionsBinding<C, M>, collapsesWithPlainActions: Bool) {
+  ///   - alignsWithLayoutMargins: Whether to inset the row by the superview's
+  ///     layout margins, rather than spanning the full width
+  init<C, M>(content: UIView, binding: TKUICardVerticalBarActionsBinding<C, M>, collapsesWithPlainActions: Bool, alignsWithLayoutMargins: Bool = false) {
     self.binding = binding
     super.init(frame: content.frame)
     
@@ -112,14 +114,18 @@ final class TKUICardActionsView: UIView {
     content.backgroundColor = .clear
     clipsToBounds = true
     
+    if alignsWithLayoutMargins {
+      preservesSuperviewLayoutMargins = true
+    }
+    
     content.translatesAutoresizingMaskIntoConstraints = false
     addSubview(content)
     let bottom = content.bottomAnchor.constraint(equalTo: bottomAnchor)
     bottom.priority = .required - 1 // gives way to `collapseConstraint`
     NSLayoutConstraint.activate([
       content.topAnchor.constraint(equalTo: topAnchor),
-      content.leadingAnchor.constraint(equalTo: leadingAnchor),
-      content.trailingAnchor.constraint(equalTo: trailingAnchor),
+      content.leadingAnchor.constraint(equalTo: alignsWithLayoutMargins ? layoutMarginsGuide.leadingAnchor : leadingAnchor),
+      content.trailingAnchor.constraint(equalTo: alignsWithLayoutMargins ? layoutMarginsGuide.trailingAnchor : trailingAnchor),
       bottom,
     ])
     collapseConstraint = heightAnchor.constraint(equalToConstant: 0)

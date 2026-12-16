@@ -35,8 +35,16 @@ open class TKUILocationCard: TGTableCard {
     let title = location.title ?? nil
     let subtitle = location.subtitle ?? nil
     
+    let tableStyle: UITableView.Style
+    if #available(iOS 26, *) {
+      tableStyle = .insetGrouped
+    } else {
+      tableStyle = .plain
+    }
+    
     super.init(
       title: .default(title ?? subtitle ?? Loc.Location),
+      style: tableStyle,
       mapManager: TKUILocationMapManager(for: location),
       initialPosition: .peaking
     )
@@ -50,12 +58,23 @@ open class TKUILocationCard: TGTableCard {
     
     dataSource = UITableViewDiffableDataSource<TKUILocationViewModel.Section, TKUILocationViewModel.Item>(tableView: tableView) { tableView, indexPath, item in
       let cell = tableView.dequeueReusableCell(withIdentifier: "UITableViewCell", for: indexPath)
-      cell.imageView?.image = item.image
-      cell.imageView?.tintColor = .tkLabelPrimary
-      cell.textLabel?.text = item.title
-      cell.detailTextLabel?.text = item.subtitle
+      // iOS's standard rows, which also show the subtitle, e.g., for what3words
+      var content: UIListContentConfiguration = item.subtitle != nil ? .subtitleCell() : cell.defaultContentConfiguration()
+      content.image = item.image
+      content.imageProperties.tintColor = .tkLabelSecondary
+      content.text = item.title
+      content.secondaryText = item.subtitle
+      cell.contentConfiguration = content
+      if #available(iOS 26, *) {
+        // Contrast from clear background in inset-grouped style
+        cell.backgroundColor = .tkBackgroundNotClear
+      }
       return cell
     }
+    
+    // Rows don't do anything when tapped, but offer to copy their text
+    tableView.allowsSelection = false
+    tableView.delegate = self
     
     viewModel = .init(for: location)
     
@@ -66,7 +85,7 @@ open class TKUILocationCard: TGTableCard {
       .disposed(by: disposeBag)
     
     var actions: [TKUILocationCard.Action] = []
-    lazy var routeImage: UIImage = UIImage(systemName: "arrow.triangle.turn.up.right.diamond")?.withRenderingMode(.alwaysTemplate) ?? .iconAlternative
+    lazy var routeImage: UIImage = UIImage(systemName: "arrow.triangle.turn.up.right.diamond.fill")?.withRenderingMode(.alwaysTemplate) ?? .iconAlternative
     switch routeButton {
     case .replace(let title, let onTap):
       actions.append(.init(title: title, icon: routeImage) { _, _, _, _ in
@@ -87,7 +106,7 @@ open class TKUILocationCard: TGTableCard {
     }
     
     if !actions.isEmpty {
-      let actionsView = TKUICardActionsViewFactory.build(actions: actions, card: self, model: location, container: tableView, padding: .bottom)
+      let actionsView = TKUICardActionsViewFactory.build(actions: actions, card: self, model: location, container: tableView, padding: .bottom, alignsWithLayoutMargins: tableView.style == .insetGrouped)
       actionsView.frame.size.height = actionsView.systemLayoutSizeFitting(UIView.layoutFittingCompressedSize).height
       tableView.tableHeaderView = actionsView
     } else {
@@ -99,6 +118,19 @@ open class TKUILocationCard: TGTableCard {
     controller?.push(TKUIRoutingResultsCard(destination: location))
   }
   
+}
+
+extension TKUILocationCard: UITableViewDelegate {
+  public func tableView(_ tableView: UITableView, contextMenuConfigurationForRowAt indexPath: IndexPath, point: CGPoint) -> UIContextMenuConfiguration? {
+    guard let item = dataSource.itemIdentifier(for: indexPath) else { return nil }
+    return UIContextMenuConfiguration(actionProvider: { _ in
+      UIMenu(children: [
+        UIAction(title: Loc.Copy, image: UIImage(systemName: "doc.on.doc")) { _ in
+          UIPasteboard.general.string = item.title
+        }
+      ])
+    })
+  }
 }
 
 extension TKUILocationCard {
