@@ -126,6 +126,9 @@ class TKUIHomeCardSectionHeader: UITableViewHeaderFooterView {
       }
       config.imagePlacement = .trailing
       config.imagePadding = 4
+      // A bold chevron at the small scale of the title's font
+      config.preferredSymbolConfigurationForImage = UIImage.SymbolConfiguration(textStyle: .title3, scale: .small)
+        .applying(UIImage.SymbolConfiguration(weight: .bold))
       
       let button = UIButton(configuration: config)
       button.contentHorizontalAlignment = .right
@@ -153,7 +156,8 @@ class TKUIHomeCardSectionHeader: UITableViewHeaderFooterView {
       // Label and button to wrapper
       button.leadingAnchor.constraint(equalTo: wrapper.leadingAnchor).isActive = true
       button.topAnchor.constraint(equalTo: wrapper.topAnchor).isActive = true
-      wrapper.bottomAnchor.constraint(equalTo: button.bottomAnchor).isActive = true
+      // A little space between the header and the section's rows
+      wrapper.bottomAnchor.constraint(equalTo: button.bottomAnchor, constant: 4).isActive = true
       wrapper.trailingAnchor.constraint(greaterThanOrEqualTo: button.trailingAnchor).isActive = true
       
       

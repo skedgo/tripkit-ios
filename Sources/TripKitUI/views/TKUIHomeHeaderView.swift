@@ -6,6 +6,7 @@
 //  Copyright © 2021 SkedGo Pty Ltd. All rights reserved.
 //
 
+import SwiftUI
 import UIKit
 
 import TripKit
@@ -16,6 +17,10 @@ class TKUIHomeHeaderView: UIView {
   var directionsButton: UIButton?
   
   private var directionsWrapper: UIView?
+  
+  /// Between the header's trailing edge and the search bar's
+  private var trailingConstraint: NSLayoutConstraint?
+  private var trailingPadding: CGFloat = 0
   
   private let hasGrabHandle: Bool
   private let prompt: String?
@@ -36,7 +41,20 @@ class TKUIHomeHeaderView: UIView {
   
   func hideDirectionButton(_ hide: Bool) {
     directionsWrapper?.isHidden = hide
+    
+    if #available(iOS 26.0, *), hide, searchBar.showsCancelButton {
+      // The search bar insets its cancel button from its trailing edge. Make
+      // up for that, so the cancel button lines up with the directions button
+      // it replaces.
+      trailingConstraint?.constant = trailingPadding - Self.searchBarTrailingInset
+    } else {
+      trailingConstraint?.constant = trailingPadding
+    }
   }
+  
+  /// How far `UISearchBar` insets its content, including its cancel button,
+  /// from its trailing edge
+  private static let searchBarTrailingInset: CGFloat = 8
   
   private func didInit() {
     // The hierarchy
@@ -94,6 +112,10 @@ class TKUIHomeHeaderView: UIView {
       padding = UIEdgeInsets(top: hasGrabHandle ? -10 : 0, left: 6, bottom: 0, right: 10)
     }
     
+    let trailing = trailingAnchor.constraint(equalTo: hStack.trailingAnchor, constant: padding.right)
+    trailingConstraint = trailing
+    trailingPadding = padding.right
+    
     if let prompt {
       let label = UILabel()
       label.translatesAutoresizingMaskIntoConstraints = false
@@ -105,7 +127,7 @@ class TKUIHomeHeaderView: UIView {
         label.leadingAnchor.constraint(equalTo: leadingAnchor, constant: padding.left + 6),
         trailingAnchor.constraint(equalTo: label.trailingAnchor, constant: padding.left + 6),
         hStack.leadingAnchor.constraint(equalTo: leadingAnchor, constant: padding.left),
-        trailingAnchor.constraint(equalTo: hStack.trailingAnchor, constant: padding.right),
+        trailing,
 
         label.topAnchor.constraint(equalTo: topAnchor, constant: 0),
         hStack.topAnchor.constraint(equalTo: label.bottomAnchor, constant: 0),
@@ -116,7 +138,7 @@ class TKUIHomeHeaderView: UIView {
       NSLayoutConstraint.activate([
         hStack.leadingAnchor.constraint(equalTo: leadingAnchor, constant: padding.left),
         hStack.topAnchor.constraint(equalTo: topAnchor, constant: padding.top),
-        trailingAnchor.constraint(equalTo: hStack.trailingAnchor, constant: padding.right),
+        trailing,
         bottomAnchor.constraint(equalTo: hStack.bottomAnchor, constant: padding.bottom),
       ])
     }
@@ -130,3 +152,29 @@ class TKUIHomeHeaderView: UIView {
   
 }
 
+// MARK: - Safe area bar
+
+/// Puts a `TKUIHomeHeaderView` in a card's extended title, which the card's
+/// content scrolls under, like a SwiftUI `safeAreaBar`.
+struct TKUIHomeHeaderBar: UIViewRepresentable {
+  
+  let headerView: TKUIHomeHeaderView
+  
+  func makeUIView(context: Context) -> TKUIHomeHeaderView {
+    headerView
+  }
+  
+  func updateUIView(_ uiView: TKUIHomeHeaderView, context: Context) {
+  }
+  
+  func sizeThatFits(_ proposal: ProposedViewSize, uiView: TKUIHomeHeaderView, context: Context) -> CGSize? {
+    guard let width = proposal.width, width.isFinite else { return nil }
+    let height = uiView.systemLayoutSizeFitting(
+      CGSize(width: width, height: UIView.layoutFittingCompressedSize.height),
+      withHorizontalFittingPriority: .required,
+      verticalFittingPriority: .fittingSizeLevel
+    ).height
+    return CGSize(width: width, height: height)
+  }
+  
+}
