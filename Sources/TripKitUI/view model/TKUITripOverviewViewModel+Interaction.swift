@@ -18,6 +18,9 @@ extension TKUITripOverviewViewModel {
   }
 
   static func toggleNotifications(enabled: Bool, trip: Trip, includeTimeToLeaveNotification: Bool) async throws -> TriggerResult {
+    // One action must subscribe once: repeated subscribes can land on
+    // different servers, and each of them then sends every alert
+    guard !TKUITripMonitorManager.shared.isTogglingAlert else { return .success }
     TKUITripMonitorManager.shared.isTogglingAlert = true
     defer { TKUITripMonitorManager.shared.isTogglingAlert = false }
     
