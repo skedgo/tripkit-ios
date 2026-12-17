@@ -71,6 +71,33 @@ struct TKUITripAlertToggleTest {
 
     #expect(delegate.permissionChecks == 1)
   }
+
+  /// Overlapping toggles get dropped, so the switch mustn't take a tap that'd
+  /// be ignored, e.g., turning alerts back on while they're being turned off
+  @Test func switchIsDisabledWhileToggling() async throws {
+    TKUINotificationManager.shared.subscribe(to: .tripAlerts) { _ in }
+    let trip = try parseTrip()
+    trip.subscribeURL = URL(string: "https://example.com/subscribe")
+    let delegate = CountingDelegate()
+    TKUINotificationManager.shared.delegate = delegate
+    defer { TKUINotificationManager.shared.delegate = nil }
+
+    let card = TKUITripOverviewCard(trip: trip)
+    let tableView = UITableView(frame: .init(x: 0, y: 0, width: 375, height: 600))
+    card.didBuild(tableView: tableView, cardView: TGCardView(frame: tableView.frame))
+    try await Task.sleep(for: .milliseconds(100)) // let the view model's drivers emit
+    let toggle = try #require(card.notificationFooterView.notificationSwitch)
+    #expect(toggle.isEnabled)
+
+    let toggling = Task {
+      try await TKUITripOverviewViewModel.toggleNotifications(enabled: true, trip: trip, includeTimeToLeaveNotification: false)
+    }
+    try await Task.sleep(for: .milliseconds(20))
+    #expect(!toggle.isEnabled)
+
+    _ = try await toggling.value
+    #expect(toggle.isEnabled)
+  }
 }
 
 private extension TKUITripAlertToggleTest {

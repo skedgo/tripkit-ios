@@ -65,6 +65,7 @@ public class TKUITripOverviewCard: TKUITableCard {
   
   fileprivate var viewModel: TKUITripOverviewViewModel!
   private let disposeBag = DisposeBag()
+  private var cancellables = Set<AnyCancellable>()
   
   private let alternativesTapped = PublishSubject<IndexPath>()
   let alertsToggled = PublishSubject<Bool>()
@@ -412,6 +413,12 @@ extension TKUITripOverviewCard {
         notificationSwitch?.isOn = isOn
       })
       .disposed(by: disposeBag)
+    
+    // Like the "Alert Me" action, show that a toggle is in progress, and
+    // don't take another tap that'd get dropped
+    TKUITripMonitorManager.shared.isTogglingAlertPublisher
+      .sink { [weak notificationFooterView] in notificationFooterView?.isToggling = $0 }
+      .store(in: &cancellables)
   }
 
   private func presentAttributions(for sources: [TKAPI.DataAttribution], sender: Any?) {
