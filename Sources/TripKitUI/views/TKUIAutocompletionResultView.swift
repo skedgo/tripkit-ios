@@ -64,10 +64,13 @@ struct TKUIAutocompletionResultView: View {
           .applying(UIImage.SymbolConfiguration(weight: .semibold))
         Image(uiImage: image.applyingSymbolConfiguration(configuration) ?? image)
       } else {
+        // Mode icons, e.g., for stops, have padding in their image, so draw
+        // them a little bigger than symbols to look the same size
+        let scale = image.renderingMode == .alwaysTemplate ? 0.7 : 0.55
         Image(uiImage: image)
           .resizable()
           .scaledToFit()
-          .frame(width: iconSize * 0.55, height: iconSize * 0.55)
+          .frame(width: iconSize * scale, height: iconSize * scale)
       }
     }
     .frame(width: iconSize, height: iconSize)
@@ -106,13 +109,18 @@ struct TKUIAutocompletionResultView: View {
             onAccessoryTapped(item)
             
           } label: {
-            Image(uiImage: accessory)
+            // Symbols, e.g., the timetable one, at the same size as the info button
+            let image = accessory.isSymbolImage
+              ? accessory.applyingSymbolConfiguration(.init(textStyle: .body, scale: .large)) ?? accessory
+              : accessory
+            Image(uiImage: image)
               .resizable()
               .scaledToFit()
-              .frame(width: min(accessory.size.width, Layout.accessorySize)) // no stretching
+              .frame(width: min(image.size.width, Layout.accessorySize)) // no stretching
               .foregroundStyle(Color(uiColor: .tkLabelSecondary))
-              .accessibilityLabel(Loc.MoreLocationInfo(result.title))
-              .accessibilityHint(Loc.TapToLearnLocationInfo)
+              // A provider's own label, e.g., "Show timetable", or the info button's
+              .accessibilityLabel(result.accessoryAccessibilityLabel ?? Loc.MoreLocationInfo(result.title))
+              .accessibilityHint(result.accessoryAccessibilityLabel == nil ? Loc.TapToLearnLocationInfo : "")
           }
         }
       }

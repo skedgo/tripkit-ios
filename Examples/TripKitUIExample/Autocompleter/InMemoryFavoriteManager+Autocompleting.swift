@@ -53,7 +53,7 @@ extension InMemoryFavoriteManager {
     )
     
     if favorite.annotation is TKUIStopAnnotation {
-      result.accessoryButtonImage = TKStyleManager.image(named: "icon-search-timetable")
+      result.accessoryButtonImage = TKAutocompletionResult.timetableImage
       result.accessoryAccessibilityLabel = Loc.ShowTimetable
     }
     

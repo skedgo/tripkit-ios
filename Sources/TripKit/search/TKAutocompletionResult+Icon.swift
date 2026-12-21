@@ -34,4 +34,11 @@ extension TKAutocompletionResult {
     return TKStyleManager.image(systemName: symbol) ?? TKStyleManager.image(named: asset)
   }
   
+  /// The image for an accessory button that shows a stop's timetable. An SF
+  /// Symbol on iOS and macOS 26+, and the image asset before.
+  public static var timetableImage: TKImage {
+    TKStyleManager.image(systemName: "clock.arrow.trianglehead.clockwise.rotate.90.path.dotted")
+      ?? TKStyleManager.image(named: "icon-search-timetable")
+  }
+  
 }
