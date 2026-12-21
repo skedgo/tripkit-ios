@@ -8,6 +8,8 @@
 
 import SwiftUI
 
+import Kingfisher
+
 import TripKit
 
 /// A search result, laid out like iOS's subtitle cell
@@ -24,6 +26,9 @@ struct TKUIAutocompletionResultView: View {
   
   /// The size of the leading icon's circle, which scales with the text
   @ScaledMetric(relativeTo: .body) private var iconSize: CGFloat = 32
+  
+  /// TripGo's own glyph for a stop's or route's mode in its region, if it has one
+  @State private var remoteModeGlyph: UIImage?
   
   /// The metrics of iOS's subtitle cell
   private enum Layout {
@@ -66,7 +71,7 @@ struct TKUIAutocompletionResultView: View {
       } else {
         // Mode icons, e.g., for stops, have padding in their image, so draw
         // them a little bigger than symbols to look the same size
-        let scale = image.renderingMode == .alwaysTemplate ? 0.7 : 0.55
+        let scale = image.renderingMode == .alwaysTemplate ? 0.6 : 0.55
         Image(uiImage: image)
           .resizable()
           .scaledToFit()
@@ -77,6 +82,67 @@ struct TKUIAutocompletionResultView: View {
     .background(Circle().fill(Color(uiColor: background)))
   }
   
+  /// Stops and routes show just their mode's glyph, on its colour as on the
+  /// map, using TripGo's own glyph for the region where there is one. Places
+  /// show a white pin on red, like in Apple Maps.
+  @ViewBuilder
+  private func leadingIcon(for result: TKAutocompletionResult) -> some View {
+    let modeInfo = Self.modeInfo(of: result)
+    Group {
+      if let modeInfo {
+        icon(remoteModeGlyph ?? result.image, background: modeInfo.glyphColor ?? .tertiarySystemFill)
+          .foregroundStyle(Color(uiColor: .tkBackgroundNotClear))
+      } else if result.image === TKAutocompletionResult.pinImage {
+        icon(result.image, background: .systemRed)
+          .foregroundStyle(.white)
+      } else {
+        icon(result.image)
+          .foregroundStyle(Color(uiColor: .tkLabelPrimary))
+      }
+    }
+    .task(id: modeInfo.flatMap(Self.remoteGlyphURL)) {
+      await loadRemoteGlyph(for: modeInfo)
+    }
+  }
+  
+  private static func modeInfo(of result: TKAutocompletionResult) -> TKModeInfo? {
+    if let coordinate = result.object as? TKModeCoordinate {
+      return coordinate.stopModeInfo
+    } else if let route = result.object as? TKAPI.Route {
+      return route.modeInfo
+    } else {
+      return nil
+    }
+  }
+  
+  /// TripGo's own glyph for this mode, if it has one to tint. Complete remote
+  /// icons, e.g., with their own circle, aren't used, as results show just the
+  /// mode.
+  private static func remoteGlyphURL(for modeInfo: TKModeInfo) -> URL? {
+    guard modeInfo.imageURL != nil, modeInfo.remoteImageIsTemplate else { return nil }
+    return modeInfo.imageURL(type: .listMainMode)
+  }
+  
+  private func loadRemoteGlyph(for modeInfo: TKModeInfo?) async {
+    guard let url = modeInfo.flatMap(Self.remoteGlyphURL) else {
+      remoteModeGlyph = nil
+      return
+    }
+    
+    var options: KingfisherOptionsInfo = [
+      .imageModifier(RenderingModeImageModifier(renderingMode: .alwaysTemplate))
+    ]
+    if url.path.contains("@2x") {
+      options.append(.scaleFactor(2))
+    } else if url.path.contains("@3x") {
+      options.append(.scaleFactor(3))
+    }
+    
+    // Keeps the bundled glyph if it fails
+    guard let result = try? await KingfisherManager.shared.retrieveImage(with: url, options: options) else { return }
+    remoteModeGlyph = result.image
+  }
+  
   @ViewBuilder
   private var content: some View {
     switch item {
@@ -84,8 +150,7 @@ struct TKUIAutocompletionResultView: View {
       let result = autocompletionItem.completion
 
       HStack(spacing: Layout.imageToText) {
-        icon(result.image)
-          .foregroundStyle(Color(uiColor: .tkLabelPrimary))
+        leadingIcon(for: result)
           .accessibilityHidden(true)
         
         let subtitle = result.subtitle.flatMap { $0.isEmpty ? nil : $0 }
@@ -170,7 +235,7 @@ extension Text {
           .font: TKStyleManager.customFont(forTextStyle: textStyle),
         ])
         for range in highlightRanges {
-          attributed.addAttribute(.font, value: TKStyleManager.boldCustomFont(forTextStyle: textStyle), range: range)
+          attributed.addAttribute(.font, value: TKStyleManager.semiboldCustomFont(forTextStyle: textStyle), range: range)
         }
         return attributed
       }()
