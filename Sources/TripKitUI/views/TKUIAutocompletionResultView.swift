@@ -90,8 +90,9 @@ struct TKUIAutocompletionResultView: View {
     let modeInfo = Self.modeInfo(of: result)
     Group {
       if let modeInfo {
-        icon(remoteModeGlyph ?? result.image, background: modeInfo.glyphColor ?? .tertiarySystemFill)
-          .foregroundStyle(Color(uiColor: .tkBackgroundNotClear))
+        let colors = Self.iconColors(for: modeInfo)
+        icon(remoteModeGlyph ?? result.image, background: colors.background)
+          .foregroundStyle(Color(uiColor: colors.glyph))
       } else if result.image === TKAutocompletionResult.pinImage {
         icon(result.image, background: .systemRed)
           .foregroundStyle(.white)
@@ -102,6 +103,16 @@ struct TKUIAutocompletionResultView: View {
     }
     .task(id: modeInfo.flatMap(Self.remoteGlyphURL)) {
       await loadRemoteGlyph(for: modeInfo)
+    }
+  }
+  
+  /// Modes don't always have a colour. Those look like other icons, as a glyph
+  /// in the background's colour would be invisible on the grey circle.
+  static func iconColors(for modeInfo: TKModeInfo) -> (glyph: UIColor, background: UIColor) {
+    if let color = modeInfo.glyphColor {
+      return (.tkBackgroundNotClear, color)
+    } else {
+      return (.tkLabelPrimary, .tertiarySystemFill)
     }
   }
   
