@@ -132,8 +132,9 @@ extension TKTripGoGeocoder: TKAutocompleting {
                 titleHighlightRanges: tuple.titleHighlight,
                 subtitle: stop.stopCode.contains(input) ? (stop.stopCode + " - " + (stop.services ?? "")) : stop.services,
                 subtitleHighlightRanges: tuple.subtitleHighlight,
-                image: TKModeImageFactory.shared.image(for: stop.stopModeInfo) ?? TKAutocompletionResult.image(for: .pin),
-                accessoryButtonImage: TKStyleManager.image(named: "icon-search-timetable"),
+                // Just the mode, rather than the map icon with the circle around it
+                image: stop.stopModeInfo.image ?? TKAutocompletionResult.image(for: .pin),
+                accessoryButtonImage: TKAutocompletionResult.timetableImage,
                 accessoryAccessibilityLabel: Loc.ShowTimetable,
                 score: tuple.score
               )

@@ -74,6 +74,7 @@ public class TKUIRoutingQueryInputCard: TKUITableCard {
             accessoryTapped?.onNext($0)
           }
         }
+        .margins(.all, 0) // the view uses the margins of iOS's subtitle cell
         return cell
       },
       titleForHeaderInSection: { ds, index in
