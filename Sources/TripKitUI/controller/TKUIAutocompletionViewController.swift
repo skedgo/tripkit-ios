@@ -69,6 +69,7 @@ public class TKUIAutocompletionViewController: UITableViewController {
             onAccessoryTapped: self.showAccessoryButtons ? { self.accessoryTapped.onNext($0) } : nil
           )
         }
+        .margins(.all, 0) // the view uses the margins of iOS's subtitle cell
         return cell
       },
       titleForHeaderInSection: { ds, index in
