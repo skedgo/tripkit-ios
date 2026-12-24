@@ -82,7 +82,20 @@ class TKUINotificationView: UIView {
     views(for: .tripStart)?.0.isHidden = !includeTimeToLeaveNotification
     views(for: .vehicleIsApproaching)?.0.isHidden = !TKUINotificationManager.shared.isSubscribed(to: .pushNotifications)
     
-    notificationSwitch.isEnabled = !notificationKinds.isEmpty
+    hasNotificationKinds = !notificationKinds.isEmpty
+  }
+  
+  private var hasNotificationKinds = true {
+    didSet { updateSwitchEnabled() }
+  }
+  
+  /// Set while alerts are being turned on or off, as a tap in the meantime would be ignored
+  var isToggling = false {
+    didSet { updateSwitchEnabled() }
+  }
+  
+  private func updateSwitchEnabled() {
+    notificationSwitch.isEnabled = hasNotificationKinds && !isToggling
   }
     
   func setupColors() {
