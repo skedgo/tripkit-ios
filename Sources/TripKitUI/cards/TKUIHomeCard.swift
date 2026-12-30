@@ -61,22 +61,22 @@ open class TKUIHomeCard: TKUITableCard {
     )
 
     let tableStyle: UITableView.Style
-    let title: CardTitle
     if #available(iOS 26, *) {
       tableStyle = .insetGrouped
-      // The list scrolls under the search bar, with a scroll edge effect
-      title = .customExtended(TKUIHomeHeaderBar(headerView: headerView))
     } else {
       tableStyle = .plain
-      title = .custom(headerView, dismissButton: nil)
     }
     
     super.init(
-      title: title,
+      title: .custom(headerView, dismissButton: nil),
       style: tableStyle,
       mapManager: theMapManager,
       initialPosition: initialPosition
     )
+    
+    // The list fades out under the search bar, like under a SwiftUI
+    // `safeAreaBar`, rather than disappearing behind a bar
+    titleScrollEdgeStyle = .soft
     
     headerView.searchBar.placeholder = Loc.SearchForDestination
     headerView.searchBar.delegate = self
@@ -104,17 +104,6 @@ open class TKUIHomeCard: TKUITableCard {
     
     self.tableView = tableView
     
-#if compiler(>=6.2) // Xcode 26 proxy
-    if #available(iOS 26, *) {
-      let edgeInteraction = UIScrollEdgeElementContainerInteraction()
-      edgeInteraction.scrollView = tableView
-      edgeInteraction.edge = .top
-      headerView.addInteraction(edgeInteraction)
-      tableView.topEdgeEffect.isHidden = false
-      tableView.topEdgeEffect.style = .soft
-    }
-#endif
-
     let dataSource = RxTableViewSectionedAnimatedDataSource<TKUIHomeViewModel.Section>(
       // Rows and sections fade in and out where they are, rather than sliding
       animationConfiguration: AnimationConfiguration(insertAnimation: .fade, reloadAnimation: .fade, deleteAnimation: .fade),
@@ -252,15 +241,6 @@ open class TKUIHomeCard: TKUITableCard {
     homeMapManager.onHomeCardAppearance(true)
     
     super.willAppear(animated: animated)
-  }
-  
-  open override func shouldToggleSeparator(show: Bool, offset: CGFloat) -> Bool {
-    if #available(iOS 26, *) {
-      // The search bar's scroll edge effect separates it from the list
-      return false
-    } else {
-      return super.shouldToggleSeparator(show: show, offset: offset)
-    }
   }
   
   open override func didAppear(animated: Bool) {

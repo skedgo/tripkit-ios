@@ -6,7 +6,6 @@
 //  Copyright © 2021 SkedGo Pty Ltd. All rights reserved.
 //
 
-import SwiftUI
 import UIKit
 
 import TripKit
@@ -148,33 +147,6 @@ class TKUIHomeHeaderView: UIView {
     
     searchBar.tintColor = .tkAppTintColor
     searchBar.barTintColor = .tkBackground
-  }
-  
-}
-
-// MARK: - Safe area bar
-
-/// Puts a `TKUIHomeHeaderView` in a card's extended title, which the card's
-/// content scrolls under, like a SwiftUI `safeAreaBar`.
-struct TKUIHomeHeaderBar: UIViewRepresentable {
-  
-  let headerView: TKUIHomeHeaderView
-  
-  func makeUIView(context: Context) -> TKUIHomeHeaderView {
-    headerView
-  }
-  
-  func updateUIView(_ uiView: TKUIHomeHeaderView, context: Context) {
-  }
-  
-  func sizeThatFits(_ proposal: ProposedViewSize, uiView: TKUIHomeHeaderView, context: Context) -> CGSize? {
-    guard let width = proposal.width, width.isFinite else { return nil }
-    let height = uiView.systemLayoutSizeFitting(
-      CGSize(width: width, height: UIView.layoutFittingCompressedSize.height),
-      withHorizontalFittingPriority: .required,
-      verticalFittingPriority: .fittingSizeLevel
-    ).height
-    return CGSize(width: width, height: height)
   }
   
 }

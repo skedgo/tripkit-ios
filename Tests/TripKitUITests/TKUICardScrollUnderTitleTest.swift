@@ -24,6 +24,18 @@ struct TKUICardScrollUnderTitleTest {
 
   private static let titleHeight: CGFloat = 80
 
+  // MARK: - Home card
+
+  @Test func homeCardKeepsSoftEdgeUnderPlainTitle() {
+    let card = TKUIHomeCard()
+
+    guard case .custom = card.title else {
+      Issue.record("Home card should use a plain custom title, not \(card.title)")
+      return
+    }
+    #expect(card.titleScrollEdgeStyle == .soft)
+  }
+
   // MARK: - Scrolling
 
   @Test(arguments: [
