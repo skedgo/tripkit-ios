@@ -332,7 +332,7 @@ public class TKUIRoutingResultsCard: TKUITableCard {
         // repositions it so the mode picker is always visible. See this ticket for details
         // https://redmine.buzzhives.com/issues/15305
         if let errorView = self?.errorView {
-          self?.offset(errorView, by: tableView.tableHeaderView?.frame.height ?? 0)
+          self?.offset(errorView, by: self?.errorTopPadding(in: tableView) ?? 0)
         }
       })
       .disposed(by: disposeBag)

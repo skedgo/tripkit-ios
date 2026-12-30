@@ -167,8 +167,7 @@ public class TKUIServiceCard: TGHostingCard<TKUIServiceContent> {
   private func scrollToEmbarkation(animated: Bool) {
     guard let scrollView, let rect = rectStorage.infoFrame else { return }
     
-    // Only scroll vertically, as the content fits horizontally
-    let offset = CGPoint(x: scrollView.contentOffset.x, y: rect.minY)
+    let offset = Self.embarkationOffset(for: rect, in: scrollView)
     guard updateBottomRoom() else {
       scrollView.setContentOffset(offset, animated: animated)
       return
@@ -180,6 +179,13 @@ public class TKUIServiceCard: TGHostingCard<TKUIServiceContent> {
       scrollView.layoutIfNeeded()
       scrollView.setContentOffset(offset, animated: animated)
     }
+  }
+  
+  /// Where to scroll to, so that the info about the embarkation is at the top,
+  /// right below the title that the content scrolls under
+  static func embarkationOffset(for infoFrame: CGRect, in scrollView: UIScrollView) -> CGPoint {
+    // Only scroll vertically, as the content fits horizontally
+    CGPoint(x: scrollView.contentOffset.x, y: infoFrame.minY - scrollView.adjustedContentInset.top)
   }
   
   /// Adds room below the last stops, so that the embarkation can get to the

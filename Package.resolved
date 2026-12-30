@@ -32,8 +32,8 @@
       "kind" : "remoteSourceControl",
       "location" : "https://github.com/skedgo/TGCardViewController.git",
       "state" : {
-        "revision" : "1934e8876723ee5bcd543da25bb1e6ed3b63e165",
-        "version" : "2.6.0"
+        "revision" : "730d2ee5f1ec2eb844212ba33581d6cac87b1b98",
+        "version" : "2.11.0"
       }
     }
   ],

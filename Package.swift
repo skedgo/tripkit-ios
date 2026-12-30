@@ -23,7 +23,7 @@ let package = Package(
     .package(url: "https://github.com/ReactiveX/RxSwift.git", .upToNextMajor(from: "6.1.0")),
     .package(url: "https://github.com/onevcat/Kingfisher.git", .upToNextMajor(from: "8.0.0")),
     .package(url: "https://github.com/skedgo/GeoMonitor.git", .upToNextMinor(from: "0.3.0")),
-    .package(url: "https://github.com/skedgo/TGCardViewController.git", .upToNextMajor(from: "2.6.0")),
+    .package(url: "https://github.com/skedgo/TGCardViewController.git", .upToNextMajor(from: "2.11.0")),
   ],
   targets: [
     .target(

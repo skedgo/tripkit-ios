@@ -38,6 +38,12 @@ extension TKUIRoutingResultsCard {
     errorView.removeFromSuperview()
   }
   
+  /// How far below the top of the table an error starts, which leaves the
+  /// mode picker visible, below the title that the table scrolls under
+  func errorTopPadding(in tableView: UITableView) -> CGFloat {
+    tableView.adjustedContentInset.top + (tableView.tableHeaderView?.frame.height ?? 0)
+  }
+  
   private func showRoutingSupportView(
       with error: Error,
       for request: TripRequest,
@@ -52,7 +58,7 @@ extension TKUIRoutingResultsCard {
       for: request,
       in: parentView,
       aboveSubview: tableView,
-      topPadding: tableView.tableHeaderView?.frame.height ?? 0,
+      topPadding: errorTopPadding(in: tableView),
       allowRequest: allowRequest
     )
     
@@ -84,7 +90,7 @@ extension TKUIRoutingResultsCard {
       title: "Trips not available".localizedCapitalized,
       in: parentView,
       aboveSubview: tableView,
-      topPadding: tableView.tableHeaderView?.frame.height ?? 0,
+      topPadding: errorTopPadding(in: tableView),
       actionTitle: actionTitle
     )
 

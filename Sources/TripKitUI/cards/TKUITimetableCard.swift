@@ -507,7 +507,7 @@ extension TKUITimetableCard: UITableViewDelegate {
     }
     
     // Dismiss keyboard, unless we're typing
-    if scrollView.isDragging, !scrollView.isDecelerating, scrollView.contentOffset.y > 40 {
+    if scrollView.isDragging, !scrollView.isDecelerating, scrollView.offsetFromTop > 40 {
       accessoryView.searchBar.resignFirstResponder()
     }
     
