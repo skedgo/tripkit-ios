@@ -223,7 +223,7 @@ extension TKUIRoutingQueryInputCard: UITableViewDelegate {
   }
   
   public func scrollViewDidScroll(_ scrollView: UIScrollView) {
-    if scrollView.contentOffset.y > 40, !scrollView.isDecelerating {
+    if scrollView.offsetFromTop > 40, !scrollView.isDecelerating {
       // we are actively scrolling a fair bit => disable the keyboard
       _ = titleView.resignFirstResponder()
     }
