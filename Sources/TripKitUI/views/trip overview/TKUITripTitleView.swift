@@ -25,6 +25,8 @@ class TKUITripTitleView: UIView {
   @IBOutlet private weak var dismissButtonTrailingConstraint: NSLayoutConstraint!
   @IBOutlet private weak var dismissButtonTopConstraint: NSLayoutConstraint!
 
+  @IBOutlet weak var accessoryStack: UIStackView!
+
   static func newInstance() -> TKUITripTitleView {
     return Bundle.tripKitUI.loadNibNamed("TKUITripTitleView", owner: self, options: nil)?.first as! TKUITripTitleView
   }
