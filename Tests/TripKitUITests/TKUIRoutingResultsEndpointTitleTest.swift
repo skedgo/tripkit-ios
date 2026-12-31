@@ -220,7 +220,7 @@ struct TKUIRoutingResultsEndpointTitleTest {
 
     let newOrigin = TKNamedCoordinate(latitude: -33.8398, longitude: 151.2095, name: "New Origin")
     let countBeforeSearch = titles.values.count
-    changedSearch.onNext(TKUIRoutingResultsViewModel.SearchResult(mode: .origin, location: newOrigin))
+    changedSearch.onNext(TKUIRoutingResultsViewModel.SearchResult(origin: newOrigin))
 
     let updated = try await Self.waitForCount(titles, greaterThan: countBeforeSearch)
     #expect(updated.last?.origin == "New Origin")
@@ -370,7 +370,7 @@ struct TKUIRoutingResultsEndpointTitleTest {
 
     let placeholder = TKLocationManager.shared.currentLocation
     let countBeforeSearch = titles.values.count
-    changedSearch.onNext(TKUIRoutingResultsViewModel.SearchResult(mode: .origin, location: placeholder))
+    changedSearch.onNext(TKUIRoutingResultsViewModel.SearchResult(origin: placeholder))
     let updatedTitles = try await Self.waitForCount(titles, greaterThan: countBeforeSearch)
     #expect(updatedTitles.last?.origin == Loc.CurrentLocation)
 
@@ -399,7 +399,7 @@ struct TKUIRoutingResultsEndpointTitleTest {
 
     let placeholder = TKLocationManager.shared.currentLocation
     let countBeforeSearch = titles.values.count
-    changedSearch.onNext(TKUIRoutingResultsViewModel.SearchResult(mode: .destination, location: placeholder))
+    changedSearch.onNext(TKUIRoutingResultsViewModel.SearchResult(destination: placeholder))
     let updatedTitles = try await Self.waitForCount(titles, greaterThan: countBeforeSearch)
     #expect(updatedTitles.last?.destination == Loc.CurrentLocation)
 
@@ -411,7 +411,7 @@ struct TKUIRoutingResultsEndpointTitleTest {
     #expect(destination?.title == Loc.CurrentLocation)
   }
 
-  // MARK: - "Swap" then "Route" (two changedSearch events in one turn)
+  // MARK: - "Swap" then "Route" (both endpoints change at once)
 
   @Test func swapThenRouteUpdatesStaleDestinationTitle() async throws {
     let tappedSearch = PublishSubject<Void>()
@@ -449,13 +449,12 @@ struct TKUIRoutingResultsEndpointTitleTest {
     #expect(placeholder.title == Loc.CurrentLocation)
 
     // Swap, pick a new origin, and press Route (repro steps 4-6): the
-    // delegate pushes both changedSearch events back-to-back, origin first.
+    // delegate pushes both new endpoints in one changedSearch event.
     let newOrigin = TKNamedCoordinate(latitude: -33.8398, longitude: 151.2095, name: "New Origin")
     let countBeforeRoute = titles.values.count
-    changedSearch.onNext(TKUIRoutingResultsViewModel.SearchResult(mode: .origin, location: newOrigin))
-    changedSearch.onNext(TKUIRoutingResultsViewModel.SearchResult(mode: .destination, location: placeholder))
+    changedSearch.onNext(TKUIRoutingResultsViewModel.SearchResult(origin: newOrigin, destination: placeholder))
 
-    // Both changedSearch events land synchronously here, before pop() would
+    // The changedSearch event lands synchronously here, before pop() would
     // even run in the real delegate - no async gap for a stale value to persist.
     #expect(titles.values.last?.origin == "New Origin")
     #expect(titles.values.last?.destination == Loc.CurrentLocation, "Destination must show the placeholder, not the stale dest1 title")
@@ -505,8 +504,7 @@ struct TKUIRoutingResultsEndpointTitleTest {
     // placeholder, matching what the real query input substitutes for a nil origin.
     let newOrigin = TKNamedCoordinate(latitude: -33.8398, longitude: 151.2095, name: "Manly")
     let placeholder = TKLocationManager.shared.currentLocation
-    changedSearch.onNext(TKUIRoutingResultsViewModel.SearchResult(mode: .origin, location: newOrigin))
-    changedSearch.onNext(TKUIRoutingResultsViewModel.SearchResult(mode: .destination, location: placeholder))
+    changedSearch.onNext(TKUIRoutingResultsViewModel.SearchResult(origin: newOrigin, destination: placeholder))
 
     // Fire locationsResolved() before the 100ms debounce produces the new
     // request - requestToShow is still the stale, pre-swap request here.
@@ -552,8 +550,7 @@ struct TKUIRoutingResultsEndpointTitleTest {
     // Swap + pick a new destination + Route: origin becomes the current-location placeholder.
     let placeholder = TKLocationManager.shared.currentLocation
     let newDestination = TKNamedCoordinate(latitude: sydneyCBD.latitude, longitude: sydneyCBD.longitude, name: "Manly")
-    changedSearch.onNext(TKUIRoutingResultsViewModel.SearchResult(mode: .destination, location: newDestination))
-    changedSearch.onNext(TKUIRoutingResultsViewModel.SearchResult(mode: .origin, location: placeholder))
+    changedSearch.onNext(TKUIRoutingResultsViewModel.SearchResult(origin: placeholder, destination: newDestination))
 
     // Fire locationsResolved() before the 100ms debounce produces the new
     // request - requestToShow is still the stale, pre-swap request here.
@@ -611,8 +608,7 @@ struct TKUIRoutingResultsEndpointTitleTest {
     let newOrigin = TKNamedCoordinate(latitude: -33.8398, longitude: 151.2095, name: "Manly")
     let placeholder = TKNamedCoordinate(coordinate: .invalid)
     let countBeforeSwap = requests.values.count
-    changedSearch.onNext(TKUIRoutingResultsViewModel.SearchResult(mode: .origin, location: newOrigin))
-    changedSearch.onNext(TKUIRoutingResultsViewModel.SearchResult(mode: .destination, location: placeholder))
+    changedSearch.onNext(TKUIRoutingResultsViewModel.SearchResult(origin: newOrigin, destination: placeholder))
 
     // First the quick request from watch's own synchronous id, then - once
     // the stubbed geocode above finishes - a second one from locationsChanged's
@@ -658,8 +654,7 @@ struct TKUIRoutingResultsEndpointTitleTest {
     let newDestination = TKNamedCoordinate(latitude: sydneyCBD.latitude, longitude: sydneyCBD.longitude, name: "Manly")
     let placeholder = TKNamedCoordinate(coordinate: .invalid)
     let countBeforeSwap = requests.values.count
-    changedSearch.onNext(TKUIRoutingResultsViewModel.SearchResult(mode: .destination, location: newDestination))
-    changedSearch.onNext(TKUIRoutingResultsViewModel.SearchResult(mode: .origin, location: placeholder))
+    changedSearch.onNext(TKUIRoutingResultsViewModel.SearchResult(origin: placeholder, destination: newDestination))
 
     _ = try await Self.waitForCount(requests, greaterThan: countBeforeSwap)
     let updatedRequests = try await Self.waitForCount(requests, greaterThan: countBeforeSwap + 1, timeout: .seconds(3))
@@ -708,8 +703,7 @@ struct TKUIRoutingResultsEndpointTitleTest {
     let newOrigin = TKNamedCoordinate(latitude: -33.8398, longitude: 151.2095, name: "Manly")
     let placeholder = TKLocationManager.shared.currentLocation
     let countBeforeSwap = requests.values.count
-    changedSearch.onNext(TKUIRoutingResultsViewModel.SearchResult(mode: .origin, location: newOrigin))
-    changedSearch.onNext(TKUIRoutingResultsViewModel.SearchResult(mode: .destination, location: placeholder))
+    changedSearch.onNext(TKUIRoutingResultsViewModel.SearchResult(origin: newOrigin, destination: placeholder))
 
     // Wait for the swap's request, not the title: the builder-driven title
     // change lands synchronously and would let this pass before the async,
@@ -744,8 +738,7 @@ struct TKUIRoutingResultsEndpointTitleTest {
     let newDestination = TKNamedCoordinate(latitude: sydneyCBD.latitude, longitude: sydneyCBD.longitude, name: "Manly")
     let placeholder = TKLocationManager.shared.currentLocation
     let countBeforeSwap = requests.values.count
-    changedSearch.onNext(TKUIRoutingResultsViewModel.SearchResult(mode: .destination, location: newDestination))
-    changedSearch.onNext(TKUIRoutingResultsViewModel.SearchResult(mode: .origin, location: placeholder))
+    changedSearch.onNext(TKUIRoutingResultsViewModel.SearchResult(origin: placeholder, destination: newDestination))
 
     // See resolutionAppliesEvenWhenItRacesTheNewRequest() above for why we wait
     // on the request, not the title.

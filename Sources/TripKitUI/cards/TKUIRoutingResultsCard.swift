@@ -840,8 +840,7 @@ private extension TKUIRoutingResultsCard {
 extension TKUIRoutingResultsCard: TKUIRoutingQueryInputCardDelegate {
   public func routingQueryInput(card: TKUIRoutingQueryInputCard, selectedOrigin origin: MKAnnotation, destination: MKAnnotation) {
     
-    changedSearch.onNext(TKUIRoutingResultsViewModel.SearchResult(mode: .origin, location: origin))
-    changedSearch.onNext(TKUIRoutingResultsViewModel.SearchResult(mode: .destination, location: destination))
+    changedSearch.onNext(TKUIRoutingResultsViewModel.SearchResult(origin: origin, destination: destination))
     
     controller?.pop()
   }

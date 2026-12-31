@@ -22,9 +22,11 @@ class TKUIRoutingResultsViewModel {
     case destination
   }
   
+  /// What to change about the route; `nil` keeps the current endpoint. Changing
+  /// both goes in one value, as each change can lead to a new request or prompt.
   struct SearchResult {
-    let mode: SearchMode
-    let location: MKAnnotation
+    var origin: MKAnnotation? = nil
+    var destination: MKAnnotation? = nil
   }
 
   typealias UIInput = (
@@ -287,8 +289,10 @@ class TKUIRoutingResultsViewModel {
       .asAssertingSignal()
     
     let presentTimeAutomatically = builderChanged
-      .compactMap { builder -> Next? in
-        guard builder.origin != nil, builder.destination != nil, builder.time == nil else { return nil }
+      .filter { $0.origin != nil && $0.destination != nil && $0.time == nil }
+      // Once per route, as the builder also re-emits when refreshing for new modes
+      .distinctUntilChanged { $0.origin === $1.origin && $0.destination === $1.destination }
+      .map { builder -> Next in
         let time: RouteBuilder.Time
         if TKUIRoutingResultsCard.config.timePickerConfig.allowsASAP {
           time = .leaveASAP
