@@ -202,10 +202,11 @@ extension TKUIRoutingResultsViewModel {
         }
         
         if let search = change.search {
-          if search.mode == .origin {
-            updated.origin = RouteBuilder.endpoint(for: search.location)
-          } else {
-            updated.destination = RouteBuilder.endpoint(for: search.location)
+          if let origin = search.origin {
+            updated.origin = RouteBuilder.endpoint(for: origin)
+          }
+          if let destination = search.destination {
+            updated.destination = RouteBuilder.endpoint(for: destination)
           }
           updated.select = .none
         }
