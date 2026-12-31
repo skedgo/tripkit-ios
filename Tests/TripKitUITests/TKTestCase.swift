@@ -41,7 +41,9 @@ extension XCTestCase {
 
 class TKTestCase: XCTestCase {
   
-  static let model = TripKit.loadModel()
+  /// The same instance as the shared store's, as Core Data can't tell which
+  /// entities to use while two copies of the model are in use
+  static let model: NSManagedObjectModel? = TripKit.shared.model
 
   var tripKitContext: NSManagedObjectContext!
   

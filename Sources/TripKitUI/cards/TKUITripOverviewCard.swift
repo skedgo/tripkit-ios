@@ -76,8 +76,6 @@ public class TKUITripOverviewCard: TKUITableCard {
   // we model it as an observable sequence.
   private let presentedTripPublisher = PublishSubject<Trip>()
   
-  private weak var tableView: UITableView?
-  
   private weak var tripTitle: TKUITripTitleView?
   
   lazy var notificationFooterView = TKUINotificationView.newInstance()
@@ -116,8 +114,6 @@ public class TKUITripOverviewCard: TKUITableCard {
   
   override public func didBuild(tableView: UITableView, cardView: TGCardView) {
     super.didBuild(tableView: tableView, cardView: cardView)
-    
-    self.tableView = tableView
     
     tableView.register(TKUISegmentStationaryCell.nib, forCellReuseIdentifier: TKUISegmentStationaryCell.reuseIdentifier)
     tableView.register(TKUISegmentStationaryDoubleCell.nib, forCellReuseIdentifier: TKUISegmentStationaryDoubleCell.reuseIdentifier)
@@ -203,18 +199,18 @@ public class TKUITripOverviewCard: TKUITableCard {
       .filter { ($0?.width ?? 0) > 0 }
       .take(1)
       .map { _ in true }
-    let canShowHeaderAndFooter = Observable.merge(hasWidth, isVisible.filter { $0 })
+    let canShowActionsAndFooter = Observable.merge(hasWidth, isVisible.filter { $0 })
       .asDriver(onErrorJustReturn: true)
     
-    canShowHeaderAndFooter
+    canShowActionsAndFooter
       .withLatestFrom(viewModel.actions)
       .drive(onNext: { [weak self] actions in
-        tableView.tableHeaderView = self?.buildActionsView(from: actions.0, trip: actions.1)
+        self?.showActions(actions.0, trip: actions.1, in: tableView)
       })
       .disposed(by: disposeBag)
 
     let footerContent = Driver.combineLatest(viewModel.dataSources, viewModel.notificationKinds)
-    canShowHeaderAndFooter
+    canShowActionsAndFooter
       .withLatestFrom(footerContent)
       .drive(onNext: { [weak self] dataSources, notificationKinds in
         self?.showFooter(notifications: notificationKinds, dataSources: dataSources, in: tableView)
@@ -489,7 +485,22 @@ extension TKUITripOverviewCard: TKUITripModeByModeCardDelegate {
 
 extension TKUITripOverviewCard {
   
-  private func buildActionsView(from actions: [TKUITripOverviewCard.TripAction], trip: Trip) -> UIView? {
+  /// Shows the actions in the title, so that they don't scroll away
+  private func showActions(_ actions: [TKUITripOverviewCard.TripAction], trip: Trip, in tableView: UITableView) {
+    guard let accessoryStack = tripTitle?.accessoryStack else { return }
+    
+    accessoryStack.arrangedSubviews.forEach { $0.removeFromSuperview() }
+    
+    if let actionsView = buildActionsView(from: actions, trip: trip, container: accessoryStack) {
+      accessoryStack.addArrangedSubview(actionsView)
+      // Without a header, a grouped table adds its own space below the actions
+      tableView.tableHeaderView = UIView(frame: .init(x: 0, y: 0, width: 100, height: CGFloat.leastNonzeroMagnitude))
+    } else {
+      tableView.tableHeaderView = nil
+    }
+  }
+  
+  private func buildActionsView(from actions: [TKUITripOverviewCard.TripAction], trip: Trip, container: UIView) -> UIView? {
     var mutable = actions
     
     if TKUINotificationManager.shared.isSubscribed(to: .tripAlerts) {
@@ -525,11 +536,10 @@ extension TKUITripOverviewCard {
     
     let actionsView = TKUICardActionsViewFactory.build(
       actions: mutable,
-      card: self, model: trip, container: tableView!,
+      card: self, model: trip, container: container,
       padding: .bottom
     )
-    actionsView.backgroundColor = .tkBackground
-    actionsView.frame.size.height = actionsView.systemLayoutSizeFitting(UIView.layoutFittingCompressedSize).height
+    actionsView.backgroundColor = .clear
     return actionsView
   }
 

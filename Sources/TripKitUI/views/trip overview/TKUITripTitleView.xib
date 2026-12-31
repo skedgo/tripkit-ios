@@ -47,6 +47,12 @@
                         </view>
                     </subviews>
                 </stackView>
+                <stackView opaque="NO" contentMode="scaleToFill" axis="vertical" translatesAutoresizingMaskIntoConstraints="NO" id="aCt-St-k01" userLabel="Accessory Stack">
+                    <rect key="frame" x="0.0" y="80" width="372" height="0.0"/>
+                    <constraints>
+                        <constraint firstAttribute="height" priority="1" id="aCt-Ht-k02"/>
+                    </constraints>
+                </stackView>
                 <button opaque="NO" contentMode="scaleToFill" horizontalHuggingPriority="253" contentHorizontalAlignment="center" contentVerticalAlignment="center" buttonType="system" lineBreakMode="middleTruncation" translatesAutoresizingMaskIntoConstraints="NO" id="Fbi-jx-QPl">
                     <rect key="frame" x="324" y="-11" width="44" height="44"/>
                     <constraints>
@@ -58,7 +64,10 @@
             </subviews>
             <color key="backgroundColor" white="1" alpha="1" colorSpace="custom" customColorSpace="genericGamma22GrayColorSpace"/>
             <constraints>
-                <constraint firstAttribute="bottom" secondItem="xnJ-3S-K7I" secondAttribute="bottom" constant="8" id="3DI-QA-0DT"/>
+                <constraint firstItem="aCt-St-k01" firstAttribute="top" secondItem="xnJ-3S-K7I" secondAttribute="bottom" constant="8" id="3DI-QA-0DT"/>
+                <constraint firstItem="aCt-St-k01" firstAttribute="leading" secondItem="PuZ-UO-Kto" secondAttribute="leading" id="aCt-Ld-k03"/>
+                <constraint firstAttribute="trailing" secondItem="aCt-St-k01" secondAttribute="trailing" id="aCt-Tr-k04"/>
+                <constraint firstAttribute="bottom" secondItem="aCt-St-k01" secondAttribute="bottom" id="aCt-Bt-k05"/>
                 <constraint firstItem="Fbi-jx-QPl" firstAttribute="top" secondItem="PuZ-UO-Kto" secondAttribute="top" constant="-11" id="FKF-TB-hm6"/>
                 <constraint firstItem="xnJ-3S-K7I" firstAttribute="top" secondItem="PuZ-UO-Kto" secondAttribute="top" constant="8" id="PV0-cq-QeC"/>
                 <constraint firstItem="Fbi-jx-QPl" firstAttribute="leading" secondItem="xnJ-3S-K7I" secondAttribute="trailing" constant="6" id="Taf-TM-ott"/>
@@ -67,6 +76,7 @@
             </constraints>
             <freeformSimulatedSizeMetrics key="simulatedDestinationMetrics"/>
             <connections>
+                <outlet property="accessoryStack" destination="aCt-St-k01" id="aCt-Ou-k06"/>
                 <outlet property="dismissButton" destination="Fbi-jx-QPl" id="ZxJ-SN-MqU"/>
                 <outlet property="dismissButtonTopConstraint" destination="FKF-TB-hm6" id="jS4-J6-PwO"/>
                 <outlet property="dismissButtonTrailingConstraint" destination="ibX-Zd-MQ6" id="DTi-rx-C1g"/>
