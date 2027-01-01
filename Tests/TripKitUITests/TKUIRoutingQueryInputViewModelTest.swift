@@ -10,6 +10,7 @@ import XCTest
 import MapKit
 
 import RxSwift
+import TGCardViewController
 import RxCocoa
 
 @testable import TripKit
@@ -34,6 +35,7 @@ class TKUIRoutingQueryInputViewModelTest: XCTestCase {
     let od = try viewModel.originDestination.toBlocking().first()
     XCTAssertEqual(od?.origin, Loc.CurrentLocation)
     XCTAssertEqual(od?.destination, "")
+    XCTAssertEqual(od?.currentLocation, [.origin])
     
     let routeEnabled = try viewModel.enableRouteButton.toBlocking().first()
     XCTAssertEqual(routeEnabled, false)
@@ -49,9 +51,22 @@ class TKUIRoutingQueryInputViewModelTest: XCTestCase {
     let od = try viewModel.originDestination.toBlocking().first()
     XCTAssertEqual(od?.origin, "Maroubra")
     XCTAssertEqual(od?.destination, Loc.CurrentLocation)
+    XCTAssertEqual(od?.currentLocation, [.destination])
     
     let routeEnabled = try viewModel.enableRouteButton.toBlocking().first()
     XCTAssertEqual(routeEnabled, true)
+  }
+  
+  func testRecognisesCurrentLocationFromResults() throws {
+    let viewModel = TKUIRoutingQueryInputViewModel(
+      origin: TKUIRoutingResultsViewModel.RouteBuilder.endpoint(for: TKLocationManager.shared.currentLocation),
+      destination: MKPointAnnotation.maroubra,
+      inputs: .dummy
+    )
+    
+    let od = try viewModel.originDestination.toBlocking().first()
+    XCTAssertEqual(od?.origin, Loc.CurrentLocation)
+    XCTAssertEqual(od?.currentLocation, [.origin])
   }
   
   func testStartsAutocompletingEmptyString() throws {
@@ -65,6 +80,73 @@ class TKUIRoutingQueryInputViewModelTest: XCTestCase {
     XCTAssertEqual(items.count, FakeAutocompleter.cities.count)
     XCTAssertEqual(items.map { $0.title }, FakeAutocompleter.cities)
     
+  }
+
+  func testOnlySuggestsCurrentLocationIfNotUsedYet() throws {
+    func suggestsCurrentLocation(origin: MKAnnotation?, destination: MKAnnotation?) throws -> Bool {
+      let viewModel = TKUIRoutingQueryInputViewModel(
+        origin: origin,
+        destination: destination,
+        inputs: .dummy,
+        providers: [FakeAutocompleter()]
+      )
+      let sections = try XCTUnwrap(try viewModel.sections.toBlocking().first())
+      return sections.contains { $0.identifier == TKUIAutocompletionViewModel.Section.currentLocationIdentifier }
+    }
+    
+    let current = TKLocationManager.shared.currentLocation
+    XCTAssertFalse(try suggestsCurrentLocation(origin: current, destination: nil))
+    XCTAssertFalse(try suggestsCurrentLocation(origin: MKPointAnnotation.maroubra, destination: current))
+    XCTAssertEqual(
+      try suggestsCurrentLocation(origin: MKPointAnnotation.maroubra, destination: nil),
+      TKLocationManager.shared.featureIsAvailable
+    )
+  }
+
+  func testStopAccessoryShowsLocationInfo() throws {
+    let previousHandler = TKUICustomization.shared.locationInfoTapHandler
+    defer { TKUICustomization.shared.locationInfoTapHandler = previousHandler }
+    TKUICustomization.shared.locationInfoTapHandler = { info in
+      .push(TKUILocationCard(for: TKNamedCoordinate.namedCoordinate(for: info.annotation)))
+    }
+    
+    let json = """
+      {"lat": -33.88, "lng": 151.2, "name": "Central Station", "stopCode": "200060", "modeInfo": {"alt": "train", "localIcon": "train"}}
+      """
+    let provider = FakeAutocompleter()
+    provider.stop = try JSONDecoder().decode(TKStopCoordinate.self, from: Data(json.utf8))
+    
+    let accessoryTaps = PublishSubject<TKUIRoutingQueryInputViewModel.Item>()
+    var inputs = TKUIRoutingQueryInputViewModel.UIInput.dummy
+    inputs.accessoryTapped = accessoryTaps.asSignal(onErrorSignalWith: .empty())
+    let viewModel = TKUIRoutingQueryInputViewModel(inputs: inputs, providers: [provider])
+    
+    var pushed: [TGCard] = []
+    let bag = DisposeBag()
+    viewModel.next
+      .emit(onNext: { if case .push(let card) = $0 { pushed.append(card) } })
+      .disposed(by: bag)
+    
+    for title in ["Central Station", "Sydney"] {
+      var result = TKAutocompletionResult(object: title, title: title, image: .badgeHeart)
+      result.provider = provider
+      accessoryTaps.onNext(.autocompletion(.init(index: 0, completion: result, includeAccessory: true)))
+    }
+    
+    XCTAssertEqual(pushed.count, 2)
+    XCTAssertTrue(pushed.allSatisfy { $0 is TKUILocationCard })
+    
+    // ... so their icon and label are those of the info button
+    let completions = try XCTUnwrap(try viewModel.sections.toBlocking().first())
+      .flatMap(\.items)
+      .compactMap { item -> TKUIAutocompletionViewModel.AutocompletionItem? in
+        guard case .autocompletion(let completion) = item else { return nil }
+        return completion
+      }
+    XCTAssertFalse(completions.isEmpty)
+    XCTAssertTrue(completions.allSatisfy { $0.accessoryImage != nil })
+    XCTAssertTrue(completions.allSatisfy { $0.completion.accessoryButtonImage == nil })
+    XCTAssertTrue(completions.allSatisfy { $0.completion.accessoryAccessibilityLabel == nil })
   }
 
   func testDoesNotShowAutocompletionAccessories() throws {
@@ -103,6 +185,28 @@ class TKUIRoutingQueryInputViewModelTest: XCTestCase {
       "Nuremberg -- Bahia Blanca",
       "✅ Nuremberg -- Bahia Blanca",
     ])
+  }
+
+  func testClearingOneFieldWhileOtherIsEmpty() throws {
+    let results = run([
+        .type(""), // in destination
+        .mode(.origin),
+        .type(""),
+      ]).last
+    
+    XCTAssertEqual(results, " -- ")
+  }
+
+  func testSearchingForSameFieldAgain() throws {
+    let results = run([
+        .mode(.origin),
+        .type("N"),
+        .select("Nuremberg", index: 0), // => Moves on to destination
+        .mode(.origin),
+        .type("M"),
+      ]).last
+    
+    XCTAssertEqual(results, "M -- ")
   }
 
   func testAutocompletingOne() throws {
@@ -308,6 +412,9 @@ fileprivate class FakeAutocompleter: TKAutocompleting {
     "Ho Chi Minh City"
   ]
   
+  /// The annotation for a result with this name, if any
+  var stop: TKStopCoordinate?
+  
   func autocomplete(_ input: String, near mapRect: MKMapRect, completion: @escaping (Result<[TKAutocompletionResult], Error>) -> Void) {
     let results = Self.cities
       .filter { $0.starts(with: input) || input.isEmpty }
@@ -324,6 +431,10 @@ fileprivate class FakeAutocompleter: TKAutocompleting {
   }
   
   func annotation(for result: TKAutocompletionResult, completion: @escaping (Result<MKAnnotation?, Error>) -> Void) {
+    if let stop, stop.name == result.title {
+      return completion(.success(stop))
+    }
+    
     let annotation = MKPointAnnotation()
     annotation.title = result.title
     annotation.coordinate = kCLLocationCoordinate2DInvalid

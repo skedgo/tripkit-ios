@@ -12,7 +12,7 @@ import MapKit
 import RxSwift
 import RxCocoa
 
-import enum TripKit.TKAutocompletionSelection
+import TripKit
 
 extension TKUIRoutingQueryInputViewModel {
   
@@ -37,6 +37,22 @@ extension TKUIRoutingQueryInputViewModel {
     /// Which mode to switch to. Typically is same as `searchMode` but can switch to `nil`
     /// when from and to are set and UI should select "Route"
     var mode: TKUIRoutingResultsViewModel.SearchMode?
+    
+    /// Which of the locations are the user's current location
+    @MainActor
+    var currentLocation: Set<TKUIRoutingResultsViewModel.SearchMode> {
+      func isCurrent(_ annotation: MKAnnotation?) -> Bool {
+        guard let annotation else { return false }
+        // When coming from the results, it's a copy without a valid coordinate
+        return annotation === TKLocationManager.shared.currentLocation
+          || (annotation as? TKNamedCoordinate).map { TKUIRoutingResultsViewModel.isUnresolvedCurrentLocation($0, allowsNil: false) } == true
+      }
+      
+      var modes: Set<TKUIRoutingResultsViewModel.SearchMode> = []
+      if isCurrent(origin) { modes.insert(.origin) }
+      if isCurrent(destination) { modes.insert(.destination) }
+      return modes
+    }
   }
 
   static func buildState(origin: MKAnnotation?, destination: MKAnnotation?, startMode: TKUIRoutingResultsViewModel.SearchMode?, inputs: UIInput, selection: Signal<TKAutocompletionSelection>) -> Observable<State> {
@@ -52,8 +68,10 @@ extension TKUIRoutingQueryInputViewModel {
           }
         },
         inputs.tappedSwap.asObservable().map { .swap },
-        inputs.searchText.distinctUntilChanged { $0.0 == $1.0 }.map { .typeText($0.0) },
-        inputs.selectedSearchMode.asObservable().distinctUntilChanged().map { .selectMode($0) },
+        // Empty text always counts, as it can be that the last text was also
+        // empty but for the other field, e.g., when clearing both
+        inputs.searchText.distinctUntilChanged { $0.0 == $1.0 && !$0.0.isEmpty }.map { .typeText($0.0) },
+        inputs.selectedSearchMode.asObservable().map { .selectMode($0) },
         inputs.accessoryCallback.asObservable().map { .select($0, $1) }
       ])
 

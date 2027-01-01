@@ -219,7 +219,7 @@ struct TKUIAutocompletionResultView: View {
           .foregroundStyle(.white)
         
         Text(verbatim: Loc.CurrentLocation)
-          .font(Font(TKStyleManager.customFont(forTextStyle: .body)))
+          .font(Font(TKStyleManager.mediumCustomFont(forTextStyle: .body)))
         
         Spacer(minLength: 0)
       }

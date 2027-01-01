@@ -18,6 +18,8 @@ import TripKit
 class TKUIAutocompletionViewModel {
   
   struct Section {
+    static let currentLocationIdentifier = "current-location"
+    
     let identifier: String
     var items: [Item]
     var title: String? = nil
@@ -56,6 +58,16 @@ class TKUIAutocompletionViewModel {
       case .action: return true
       case .autocompletion, .currentLocation: return false
       }
+    }
+    
+    /// The same item, but with the info button instead of an accessory from
+    /// its provider, e.g., the timetable button for stops
+    var withInfoAccessory: Item {
+      guard case .autocompletion(let item) = self else { return self }
+      var completion = item.completion
+      completion.accessoryButtonImage = nil
+      completion.accessoryAccessibilityLabel = nil
+      return .autocompletion(.init(index: item.index, completion: completion, includeAccessory: item.includeAccessory))
     }
   }
   
@@ -211,7 +223,7 @@ extension Array where Element == TKAutocompletionResult {
   fileprivate func buildSections(includeCurrentLocation: Bool, includeAccessory: Bool) -> [TKUIAutocompletionViewModel.Section] {
     var sections: [TKUIAutocompletionViewModel.Section] = []
     if includeCurrentLocation {
-      sections.append(TKUIAutocompletionViewModel.Section(identifier: "current-location", items: [.currentLocation]))
+      sections.append(TKUIAutocompletionViewModel.Section(identifier: TKUIAutocompletionViewModel.Section.currentLocationIdentifier, items: [.currentLocation]))
     }
 
     let items = enumerated().map { tuple -> TKUIAutocompletionViewModel.Item in
