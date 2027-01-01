@@ -37,6 +37,7 @@ public class TKUIRoutingQueryInputCard: TKUITableCard {
   
   private var viewModel: TKUIRoutingQueryInputViewModel!
   private let didAppear = PublishSubject<Void>()
+  private let willDisappear = PublishSubject<Void>()
   private let routeTriggered = PublishSubject<Void>()
   private let accessoryTapped: PublishSubject<TKUIRoutingQueryInputViewModel.Item>?
   private let accessoryCallback = PublishSubject<(MKAnnotation, TKUIRoutingResultsViewModel.SearchMode)>()
@@ -167,7 +168,11 @@ public class TKUIRoutingQueryInputCard: TKUITableCard {
     // Only become first responder once we appeared and after a brief delay,
     // as immediately on `didAppear` doesn't work in testing on iOS 13-15.
     didAppear
-      .delay(.milliseconds(100), scheduler: MainScheduler.instance)
+      .flatMapLatest { [willDisappear] in
+        Observable.just(())
+          .delay(.milliseconds(100), scheduler: MainScheduler.instance)
+          .take(until: willDisappear)
+      }
       .subscribe(onNext: { [weak self] in self?.titleView.didAppear() })
       .disposed(by: disposeBag)
 
@@ -191,6 +196,13 @@ public class TKUIRoutingQueryInputCard: TKUITableCard {
     TKUIEventCallback.handler(.cardAppeared(self))
 
     self.didAppear.onNext(())
+  }
+  
+  public override func willDisappear(animated: Bool) {
+    super.willDisappear(animated: animated)
+    
+    self.willDisappear.onNext(())
+    titleView.willDisappear()
   }
   
   public override func didMove(to position: TGCardPosition, animated: Bool) {

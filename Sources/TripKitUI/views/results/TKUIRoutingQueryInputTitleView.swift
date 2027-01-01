@@ -88,6 +88,7 @@ class TKUIRoutingQueryInputTitleView: UIView {
     self.cancelItem = cancelItem
     self.closeButton = closeButton
     self.routeItem = UIBarButtonItem(title: Loc.Route, style: .done, target: nil, action: nil)
+    self.routeItem.isHidden = true // until there are both locations
     super.init(coder: coder)
   }
   
@@ -210,6 +211,20 @@ class TKUIRoutingQueryInputTitleView: UIView {
     navigationBar.setItems([item], animated: false)
   }
   
+  func setRouteEnabled(_ enabled: Bool) {
+    let update = { [self] in
+      routeItem.isEnabled = enabled
+      routeItem.isHidden = !enabled // only needed when there are both locations
+      navigationBar.layoutIfNeeded()
+    }
+    
+    if hasAppeared {
+      update()
+    } else {
+      UIView.performWithoutAnimation(update) // as the card is still moving
+    }
+  }
+  
   /// Lines up the location fields with the groups in the provided table view
   func alignCard(with tableView: UITableView) {
     // The card keeps its title and table view in separate containers
@@ -257,7 +272,16 @@ class TKUIRoutingQueryInputTitleView: UIView {
   /// details of a search result
   func didAppear() {
     hasAppeared = true
+    fromIcon.animatesReplacement = true
+    toIcon.animatesReplacement = true
     focusOnActiveField()
+  }
+  
+  /// Call this before the card moves away, as that also ends editing
+  func willDisappear() {
+    hasAppeared = false
+    fromIcon.animatesReplacement = false
+    toIcon.animatesReplacement = false
   }
   
   func setActiveMode(_ mode: TKUIRoutingResultsViewModel.SearchMode?) {
@@ -329,6 +353,15 @@ extension TKUIRoutingQueryInputTitleView {
       var color: UIColor
     }
     
+    /// Only set this while the card is in place. While the card is moving, iOS
+    /// can draw the animated symbol outside of it.
+    var animatesReplacement = false {
+      didSet {
+        guard oldValue, !animatesReplacement else { return }
+        image = UIImage(systemName: content.symbol) // ends any ongoing animation
+      }
+    }
+    
     var content = Content(symbol: "circle", color: .tkLabelSecondary) {
       didSet { update(from: oldValue) }
     }
@@ -350,7 +383,7 @@ extension TKUIRoutingQueryInputTitleView {
       tintColor = content.color
       
       guard content.symbol != previous.symbol, let symbol = UIImage(systemName: content.symbol) else { return }
-      if #available(iOS 17.0, *), window != nil, !UIAccessibility.isReduceMotionEnabled {
+      if #available(iOS 17.0, *), animatesReplacement, !UIAccessibility.isReduceMotionEnabled {
         setSymbolImage(symbol, contentTransition: .replace, options: .speed(2))
       } else {
         image = symbol
@@ -506,8 +539,7 @@ extension Reactive where Base == TKUIRoutingQueryInputTitleView {
   
   var enableRoute: Binder<Bool> {
     return Binder(self.base) { view, enabled in
-      view.routeItem.isEnabled = enabled
-      view.routeItem.isHidden = !enabled // only needed when there are both locations
+      view.setRouteEnabled(enabled)
     }
   }
   

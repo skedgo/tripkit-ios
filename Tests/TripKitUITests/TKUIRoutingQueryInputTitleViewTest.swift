@@ -64,6 +64,21 @@ struct TKUIRoutingQueryInputTitleViewTest {
     #expect(view.routeItem.isEnabled)
   }
 
+  @Test func onlyAnimatesWhileCardIsInPlace() {
+    let view = TKUIRoutingQueryInputTitleView.newInstance()
+    #expect(view.routeItem.isHidden)
+    #expect(!view.fromIcon.animatesReplacement)
+    #expect(!view.toIcon.animatesReplacement)
+
+    view.didAppear()
+    #expect(view.fromIcon.animatesReplacement)
+    #expect(view.toIcon.animatesReplacement)
+
+    view.willDisappear()
+    #expect(!view.fromIcon.animatesReplacement)
+    #expect(!view.toIcon.animatesReplacement)
+  }
+
   @available(iOS 26.0, *)
   @Test func fillsCardWhenResultsAreBeneath() {
     let view = TKUIRoutingQueryInputTitleView.newInstance()
