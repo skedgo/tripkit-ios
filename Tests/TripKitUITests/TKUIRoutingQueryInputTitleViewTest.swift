@@ -136,15 +136,12 @@ struct TKUIRoutingQueryInputTitleViewTest {
     #expect(view.fieldToFocusOn === view.toField)
   }
 
-  @Test func doesNotFocusWhenOpeningWithBothLocations() {
+  @Test func focusesOnEndWhenOpeningWithBothLocations() {
     let view = TKUIRoutingQueryInputTitleView.newInstance()
     view.setText(origin: "Central", destination: "Redfern")
 
     view.rx.searchMode.onNext(.destination)
-    #expect(view.fieldToFocusOn == nil)
 
-    // ... but does when coming back from the details of a search result
-    view.textFieldDidBeginEditing(view.toField)
     #expect(view.fieldToFocusOn === view.toField)
   }
 

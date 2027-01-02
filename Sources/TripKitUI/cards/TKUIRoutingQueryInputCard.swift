@@ -160,8 +160,7 @@ public class TKUIRoutingQueryInputCard: TKUITableCard {
       })
       .disposed(by: disposeBag)
     
-    // No results when opening this with both locations until editing one
-    Driver.combineLatest(viewModel.sections, titleView.rx.isSearching) { $1 ? $0 : [] }
+    viewModel.sections
       .drive(tableView.rx.items(dataSource: dataSource))
       .disposed(by: disposeBag)
     

@@ -52,9 +52,6 @@ class TKUIRoutingQueryInputTitleView: UIView {
   /// Which of the locations are the user's current location
   private var currentLocation: Set<TKUIRoutingResultsViewModel.SearchMode> = []
   
-  /// Whether the user got to search for a location since opening this
-  fileprivate let isSearching = BehaviorRelay(value: false)
-  
   /// Whether the card appeared, as the fields can't get the focus before
   private var hasAppeared = false
   
@@ -296,11 +293,8 @@ class TKUIRoutingQueryInputTitleView: UIView {
     }
   }
   
-  /// The field to start editing automatically. None, if there are already both
-  /// locations when opening this, as the user might want to change either.
+  /// The field to start editing automatically
   var fieldToFocusOn: UITextField? {
-    let isMissingLocation = [fromField, toField].contains { $0?.text?.isEmpty != false }
-    guard isMissingLocation || isSearching.value else { return nil }
     switch activeMode {
     case .origin: return fromField
     case .destination: return toField
@@ -442,7 +436,6 @@ extension TKUIRoutingQueryInputTitleView: UITextFieldDelegate {
     // Before editing begins, we publish the current search text so that
     // the autocompletion shows immediate results if available.
     publishText(of: textField)
-    isSearching.accept(true)
   }
   
   func textFieldDidEndEditing(_ textField: UITextField) {
@@ -531,10 +524,6 @@ extension Reactive where Base == TKUIRoutingQueryInputTitleView {
     return Binder(self.base) { view, mode in
       view.setActiveMode(mode)
     }
-  }
-  
-  var isSearching: Driver<Bool> {
-    base.isSearching.asDriver().distinctUntilChanged()
   }
   
   var enableRoute: Binder<Bool> {
