@@ -98,6 +98,9 @@
 /* Action button title for getting turn-by-turn directions */
 "Get directions" = "Get directions";
 
+/* Menu action to copy something, e.g., an address, to the clipboard */
+"Copy" = "Copy";
+
 /* google maps directions action */
 "Google Maps" = "Google Maps";
 

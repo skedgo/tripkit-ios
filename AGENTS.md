@@ -9,7 +9,8 @@ Guidance for coding agents (Claude Code, Codex, …) when working in this reposi
 
 ## Running TripKitUIExample
 
-`Examples/TripKitUIExample` exercises TripKitUI changes in a simulator without building the full TripGo app. Two things block a plain build-and-run:
+`Examples/TripKitUIExample` exercises TripKitUI changes in a simulator without building the full TripGo app. Build and run the `TripKitUIExample` scheme as is.
 
-1. **It needs a `TRIPGO_API_KEY` env var.** `AppDelegate` hits a `preconditionFailure` without one, and the shared scheme doesn't set it. For UI-only work a dummy value is enough (Apple's geocoder still returns autocompletion results, so the home card search works): `SIMCTL_CHILD_TRIPGO_API_KEY=dummy xcrun simctl launch <udid> com.skedgo.TripKitUIExample`.
-2. **The app target doesn't embed `TripKitAPI.framework`**, so it dies at launch with dyld `Library not loaded: @rpath/TripKitAPI.framework/TripKitAPI`. Copy the framework from the build products into `TripKitUIExample.app/Frameworks/`, re-sign both with `codesign --force --sign -`, then reinstall. `TripKit`, `TripKitUI` and `TripKitInterApp` are embedded correctly.
+- **API key:** it reads `TRIPGO_API_KEY` from the environment (e.g. `SIMCTL_CHILD_TRIPGO_API_KEY=<key> xcrun simctl launch <udid> com.skedgo.TripKitUIExample`). Without one, Debug builds fall back to a dummy key, so TripGo API requests fail but UI work is fine (Apple's geocoder still fills the home card search); Release builds hit a `preconditionFailure`.
+- **Frameworks:** the app embeds `TripKit`, `TripKitAPI`, `TripKitUI` and `TripKitInterApp`. A new framework target it links needs adding to its Embed Frameworks phase too, or the app dies at launch with dyld `Library not loaded`.
+- **Scenes:** it uses the UIScene life cycle (`SceneDelegate`, scene manifest in `Info.plist`), which the iOS 27 SDK requires; without it the app fails to launch.

@@ -30,10 +30,13 @@ public enum TKUICardActionsViewFactory {
   ///   - model: Data model that the card is presenting, will be passed to each action on tap
   ///   - container: Container view that will host this view, will be passed to each action on tap
   ///   - padding: Padding to add around this view
+  ///   - alignsWithLayoutMargins: Whether to line up the buttons with the
+  ///     container's layout margins, e.g., with the rows of an inset-grouped
+  ///     table, rather than using the default horizontal padding
   ///
   /// - Returns: Returns the view, ready to be added to the container
   @MainActor
-  public static func build<C, M>(actions: [TKUICardAction<C, M>], card: C, model: M, container: UIView, padding: Edge.Set = []) -> UIView {
+  public static func build<C, M>(actions: [TKUICardAction<C, M>], card: C, model: M, container: UIView, padding: Edge.Set = [], alignsWithLayoutMargins: Bool = false) -> UIView {
     
     let sorted = sort(actions: actions)
     let binding = TKUICardVerticalBarActionsBinding(actions: sorted, card: card, model: model)
@@ -47,12 +50,18 @@ public enum TKUICardActionsViewFactory {
         _ = action.handler(action, card, model, container)
       }
       .padding(padding)
+      .environment(\.tkCardActionsHorizontalPadding, alignsWithLayoutMargins ? 0 : nil)
     ).view
+    if #available(iOS 26.0, *) {
+      // Cards are clear, rather than the hosting view's default white
+      rowView.backgroundColor = .clear
+    }
     
     let actionsView = TKUICardActionsView(
       content: rowView,
       binding: binding,
-      collapsesWithPlainActions: sorted.allSatisfy(\.isPlain)
+      collapsesWithPlainActions: sorted.allSatisfy(\.isPlain),
+      alignsWithLayoutMargins: alignsWithLayoutMargins
     )
     actionsView.tintColor = TKColor.tkAppTintColor
     return actionsView

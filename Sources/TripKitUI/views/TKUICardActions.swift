@@ -54,6 +54,7 @@ class TKUICardActionHandlerInfo<C, M> where C: TGCard {
 }
 
 struct TKUIScrollingCardActions<C, M>: View where C: TGCard {
+  @Environment(\.tkCardActionsHorizontalPadding) private var horizontalPadding
   let actions: [TKUICardAction<C, M>]
   let normalStyle: TKUICardActionNormalStyle
   let handler: (TKUICardAction<C, M>) -> Void
@@ -68,7 +69,7 @@ struct TKUIScrollingCardActions<C, M>: View where C: TGCard {
 
           Spacer()
         }
-        .padding(.horizontal)
+        .padding(.horizontal, horizontalPadding)
       }
       .layoutPriority(1)
 
@@ -99,6 +100,7 @@ struct TKUIVerticalBarAwareCardActions<C, M>: View where C: TGCard {
 }
 
 struct TKUIAdaptiveCardActions<C, M>: View where C: TGCard {
+  @Environment(\.tkCardActionsHorizontalPadding) private var horizontalPadding
   let actions: [TKUICardAction<C, M>]
   let normalStyle: TKUICardActionNormalStyle
   let handler: (TKUICardAction<C, M>) -> Void
@@ -112,7 +114,7 @@ struct TKUIAdaptiveCardActions<C, M>: View where C: TGCard {
         
         Spacer()
       }
-      .padding(.horizontal)
+      .padding(.horizontal, horizontalPadding)
       
       TKUIScrollingCardActions(actions: actions, normalStyle: normalStyle, handler: handler)
     }
@@ -134,6 +136,65 @@ struct TKUICardActionButton<C, M>: View where C: TGCard {
   let handler: (TKUICardAction<C, M>) -> Void
   
   var body: some View {
+    if #available(iOS 26.0, *) {
+      // iOS's standard bordered buttons
+      if action.content.style == .bold {
+        systemButton.buttonStyle(.borderedProminent)
+      } else {
+        systemButton.buttonStyle(TKUICardActionFillButtonStyle())
+      }
+    } else {
+      customButton
+    }
+  }
+  
+  private var systemButton: some View {
+    Button {
+      withAnimation {
+        handler(action)
+      }
+    } label: {
+      // iOS's standard label, in semibold subheadline, with an icon sized to
+      // match
+      if includeText {
+        label.labelStyle(TKUICenteredIconLabelStyle())
+      } else {
+        label.labelStyle(.iconOnly)
+      }
+    }
+    .accessibilityLabel(action.content.accessibilityLabel ?? action.content.title)
+    .disabled(action.content.isInProgress)
+    .opacity(action.content.isInProgress ? 0.3 : 1)
+  }
+  
+  private var label: some View {
+    Label {
+      Text(action.content.title)
+        .font(.subheadline.weight(.semibold))
+    } icon: {
+      systemIcon
+    }
+  }
+  
+  @ViewBuilder
+  private var systemIcon: some View {
+    let image = action.content.icon
+    if action.content.isInProgress {
+      ProgressView()
+    } else if image.isSymbolImage {
+      // Like an SF Symbol in a label, at the size and weight of its text
+      let configuration = UIImage.SymbolConfiguration(textStyle: .subheadline, scale: .large)
+        .applying(UIImage.SymbolConfiguration(weight: .semibold))
+      Image(uiImage: image.applyingSymbolConfiguration(configuration) ?? image)
+    } else {
+      Image(uiImage: image)
+        .resizable()
+        .aspectRatio(contentMode: .fit)
+        .frame(width: 20, height: 20)
+    }
+  }
+  
+  private var customButton: some View {
     Button {
       withAnimation {
         handler(action)
@@ -303,3 +364,43 @@ struct TKUICardActions_Previews: PreviewProvider {
   }
 }
 #endif
+
+/// Like `.titleAndIcon`, but centres the icon on the text, and a little closer. Our icons are
+/// `UIImage`s, which SwiftUI aligns by their bottom rather than by their
+/// baseline, as it would for an SF Symbol it creates itself, which leaves them
+/// too low.
+struct TKUICenteredIconLabelStyle: LabelStyle {
+  func makeBody(configuration: Configuration) -> some View {
+    HStack(alignment: .center, spacing: 6) {
+      configuration.icon
+      configuration.title
+    }
+  }
+}
+
+/// A capsule with the tertiary system fill and a label in the primary label
+/// colour
+struct TKUICardActionFillButtonStyle: ButtonStyle {
+  func makeBody(configuration: Configuration) -> some View {
+    configuration.label
+      .foregroundStyle(Color(uiColor: .tkLabelPrimary))
+      .padding(.horizontal, 14)
+      .padding(.vertical, 10)
+      .background(Color(uiColor: .tertiarySystemFill), in: Capsule())
+      .contentShape(Capsule())
+      .opacity(configuration.isPressed ? 0.5 : 1)
+  }
+}
+
+private struct TKCardActionsHorizontalPaddingKey: EnvironmentKey {
+  static let defaultValue: CGFloat? = nil
+}
+
+extension EnvironmentValues {
+  /// Padding to the leading and trailing edge of a card's action row, where
+  /// `nil` is the default padding
+  var tkCardActionsHorizontalPadding: CGFloat? {
+    get { self[TKCardActionsHorizontalPaddingKey.self] }
+    set { self[TKCardActionsHorizontalPaddingKey.self] = newValue }
+  }
+}

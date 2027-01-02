@@ -37,6 +37,7 @@ public class TKUIRoutingQueryInputCard: TKUITableCard {
   
   private var viewModel: TKUIRoutingQueryInputViewModel!
   private let didAppear = PublishSubject<Void>()
+  private let willDisappear = PublishSubject<Void>()
   private let routeTriggered = PublishSubject<Void>()
   private let accessoryTapped: PublishSubject<TKUIRoutingQueryInputViewModel.Item>?
   private let accessoryCallback = PublishSubject<(MKAnnotation, TKUIRoutingResultsViewModel.SearchMode)>()
@@ -56,13 +57,25 @@ public class TKUIRoutingQueryInputCard: TKUITableCard {
       accessoryTapped = nil
     }
     
-    super.init(title: .custom(titleView, dismissButton: titleView.closeButton))
+    let tableStyle: UITableView.Style
+    if #available(iOS 26, *) {
+      tableStyle = .insetGrouped
+    } else {
+      tableStyle = .plain
+    }
+    
+    super.init(
+      title: .custom(titleView, dismissButton: titleView.closeButton),
+      style: tableStyle
+    )
   }
   
   override public func didBuild(tableView: UITableView) {
     super.didBuild(tableView: tableView)
     
     let dataSource = RxTableViewSectionedAnimatedDataSource<TKUIAutocompletionViewModel.Section>(
+      // Same as in `TKUIHomeCard`; by default, new sections slide in from the side
+      animationConfiguration: AnimationConfiguration(insertAnimation: .fade, reloadAnimation: .fade, deleteAnimation: .fade),
       decideViewTransition: { _, _, _ in
         // Thanks to https://stackoverflow.com/a/59716978
         return UIAccessibility.isReduceMotionEnabled ? .reload : .animated
@@ -75,6 +88,10 @@ public class TKUIRoutingQueryInputCard: TKUITableCard {
           }
         }
         .margins(.all, 0) // the view uses the margins of iOS's subtitle cell
+        if #available(iOS 26, *) {
+          // Contrast from clear background in inset-grouped style
+          cell.backgroundColor = .tkBackgroundNotClear
+        }
         return cell
       },
       titleForHeaderInSection: { ds, index in
@@ -87,6 +104,12 @@ public class TKUIRoutingQueryInputCard: TKUITableCard {
     tableView.dataSource = nil
 
     tableView.register(UITableViewCell.self, forCellReuseIdentifier: "plain")
+    
+    if tableView.style == .insetGrouped {
+      // Without a header, the table adds space at the top
+      tableView.tableHeaderView = UIView(frame: CGRect(x: 0, y: 0, width: 100, height: CGFloat.leastNonzeroMagnitude))
+    }
+    titleView.alignCard(with: tableView)
     
     let route = Signal.merge(
       titleView.rx.route,
@@ -123,6 +146,20 @@ public class TKUIRoutingQueryInputCard: TKUITableCard {
       .drive(titleView.rx.enableRoute)
       .disposed(by: disposeBag)
 
+    // Set this before we get sections, to make sure we size all the footers
+    // and headers correctly
+    tableView.rx.setDelegate(self)
+      .disposed(by: disposeBag)
+    
+    // Show new results from the top
+    titleView.rx.searchText
+      .distinctUntilChanged()
+      .subscribe(onNext: { [weak tableView] _ in
+        guard let tableView, tableView.offsetFromTop > 0 else { return }
+        tableView.setContentOffset(CGPoint(x: 0, y: -tableView.adjustedContentInset.top), animated: false)
+      })
+      .disposed(by: disposeBag)
+    
     viewModel.sections
       .drive(tableView.rx.items(dataSource: dataSource))
       .disposed(by: disposeBag)
@@ -130,14 +167,13 @@ public class TKUIRoutingQueryInputCard: TKUITableCard {
     // Only become first responder once we appeared and after a brief delay,
     // as immediately on `didAppear` doesn't work in testing on iOS 13-15.
     didAppear
-      .delay(.milliseconds(100), scheduler: MainScheduler.instance)
-      .withLatestFrom(viewModel.activeMode)
-      .subscribe(onNext: { [weak self] mode in
-        guard let self = self else { return }
-        self.titleView.didAppear = true
-        self.titleView.becomeFirstResponder(mode: mode)
-      })
-    .disposed(by: disposeBag)
+      .flatMapLatest { [willDisappear] in
+        Observable.just(())
+          .delay(.milliseconds(100), scheduler: MainScheduler.instance)
+          .take(until: willDisappear)
+      }
+      .subscribe(onNext: { [weak self] in self?.titleView.didAppear() })
+      .disposed(by: disposeBag)
 
     viewModel.triggerAction
       .asObservable()
@@ -151,17 +187,6 @@ public class TKUIRoutingQueryInputCard: TKUITableCard {
     viewModel.next
       .emit(onNext: { [weak self] in self?.handle($0) })
       .disposed(by: disposeBag)
-
-    tableView.rx.setDelegate(self)
-      .disposed(by: disposeBag)
-  }
-  
-  public override func willAppear(animated: Bool) {
-    super.willAppear(animated: animated)
-
-    if let controller {
-      titleView.update(preferredContentSizeCategory: controller.traitCollection.preferredContentSizeCategory)
-    }
   }
   
   public override func didAppear(animated: Bool) {
@@ -172,16 +197,23 @@ public class TKUIRoutingQueryInputCard: TKUITableCard {
     self.didAppear.onNext(())
   }
   
-  public override func traitCollectionDidChange(_ previousTraitCollection: UITraitCollection?) {
-    super.traitCollectionDidChange(previousTraitCollection)
+  public override func willDisappear(animated: Bool) {
+    super.willDisappear(animated: animated)
     
-    if let controller {
-      titleView.update(preferredContentSizeCategory: controller.traitCollection.preferredContentSizeCategory)
-    }
+    self.willDisappear.onNext(())
+    titleView.willDisappear()
+  }
+  
+  public override func didMove(to position: TGCardPosition, animated: Bool) {
+    super.didMove(to: position, animated: animated)
+    
+    // The navigation bar positions its buttons while the card is still moving,
+    // and can then keep those, which leaves the route button at the very edge
+    titleView.navigationBar.setNeedsLayout()
   }
   
   public override var preferredView: UIView? {
-    nil // We'll manage this manually, by letting the search bar become first responder
+    nil // We'll manage this manually, by letting the text fields become first responder
   }
   
   public override var keyCommands: [UIKeyCommand]? {
@@ -222,7 +254,36 @@ extension TKUIRoutingQueryInputCard: UITableViewDelegate {
     tableView.deselectRow(at: indexPath, animated: true)
   }
   
+  // Less space around the sections than by default in the inset-grouped style,
+  // as there's little room above the keyboard. The table only uses custom
+  // heights if there are also views.
+  
+  private func usesCompactHeader(in tableView: UITableView, section: Int) -> Bool {
+    tableView.style == .insetGrouped
+      && tableView.dataSource?.tableView?(tableView, titleForHeaderInSection: section) == nil
+  }
+  
+  public func tableView(_ tableView: UITableView, viewForHeaderInSection section: Int) -> UIView? {
+    usesCompactHeader(in: tableView, section: section) ? UIView() : nil
+  }
+  
+  public func tableView(_ tableView: UITableView, heightForHeaderInSection section: Int) -> CGFloat {
+    guard usesCompactHeader(in: tableView, section: section) else { return UITableView.automaticDimension }
+    return section == 0 ? .leastNonzeroMagnitude : 16
+  }
+  
+  public func tableView(_ tableView: UITableView, viewForFooterInSection section: Int) -> UIView? {
+    tableView.style == .insetGrouped ? UIView() : nil
+  }
+  
+  public func tableView(_ tableView: UITableView, heightForFooterInSection section: Int) -> CGFloat {
+    tableView.style == .insetGrouped ? .leastNonzeroMagnitude : UITableView.automaticDimension
+  }
+  
   public func scrollViewDidScroll(_ scrollView: UIScrollView) {
+    // Same condition as for when the card shows the scroll edge effect
+    titleView.hasContentBeneath = scrollView.offsetFromTop > 0.5
+    
     if scrollView.offsetFromTop > 40, !scrollView.isDecelerating {
       // we are actively scrolling a fair bit => disable the keyboard
       _ = titleView.resignFirstResponder()

@@ -73,11 +73,24 @@ class TKUIRoutingQueryInputViewModel {
       .distinctUntilChanged()
       .asDriver(onErrorDriveWith: .empty())
     
-    originDestination = state.map { ($0.originText, $0.destinationText) }
-      .distinctUntilChanged { $0.0 == $1.0 && $0.1 == $1.1 }
+    originDestination = state.map { ($0.originText, $0.destinationText, $0.currentLocation) }
+      .distinctUntilChanged { $0 == $1 }
       .asDriver(onErrorDriveWith: .empty())
 
-    sections = autocompletionModel.sections
+    // No need to suggest the current location, if it's already used
+    let usesCurrentLocation = state.map { !$0.currentLocation.isEmpty }
+      .distinctUntilChanged()
+      .asDriver(onErrorJustReturn: false)
+    sections = Driver.combineLatest(autocompletionModel.sections, usesCurrentLocation) { sections, usesIt in
+      sections
+        .filter { !usesIt || $0.identifier != TKUIAutocompletionViewModel.Section.currentLocationIdentifier }
+        .map { section in
+          // Accessories always lead to the location's info here, also for stops
+          var section = section
+          section.items = section.items.map(\.withInfoAccessory)
+          return section
+        }
+    }
 
     triggerAction = autocompletionModel.triggerAction
     
@@ -152,7 +165,8 @@ class TKUIRoutingQueryInputViewModel {
   
   let activeMode: Driver<TKUIRoutingResultsViewModel.SearchMode?>
   
-  let originDestination: Driver<(origin: String, destination: String)>
+  /// Names of the locations, and which of them are the user's current location
+  let originDestination: Driver<(origin: String, destination: String, currentLocation: Set<TKUIRoutingResultsViewModel.SearchMode>)>
   
   let sections: Driver<[Section]>
   

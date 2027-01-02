@@ -55,6 +55,16 @@ class TKUIHomeHeaderView: UIView {
   /// from its trailing edge
   private static let searchBarTrailingInset: CGFloat = 8
   
+  /// A round button filled with the app's colour, for before Liquid Glass
+  private static func makeFilledButton(image: UIImage?, size: CGFloat) -> UIButton {
+    let button = UIButton(type: .custom)
+    button.setImage(image, for: .normal)
+    button.tintColor = .white
+    button.backgroundColor = .tkAppTintColor
+    button.layer.cornerRadius = size / 2
+    return button
+  }
+
   private func didInit() {
     // The hierarchy
     let searchBar = TKUISearchBar()
@@ -76,12 +86,23 @@ class TKUIHomeHeaderView: UIView {
     } else {
       directionButtonSize = 32
     }
-    let directionsButton = UIButton(type: .custom)
+    let directionsImage = UIImage(systemName: "arrow.triangle.turn.up.right.diamond.fill")
+    let directionsButton: UIButton
+#if compiler(>=6.2) // Xcode 26 proxy
+    if #available(iOS 26.0, *) {
+      // Liquid Glass, tinted with the app's colour
+      var configuration = UIButton.Configuration.prominentGlass()
+      configuration.image = directionsImage
+      configuration.preferredSymbolConfigurationForImage = UIImage.SymbolConfiguration(weight: .semibold)
+      directionsButton = UIButton(configuration: configuration)
+      directionsButton.tintColor = .tkAppTintColor
+    } else {
+      directionsButton = Self.makeFilledButton(image: directionsImage, size: directionButtonSize)
+    }
+#else
+    directionsButton = Self.makeFilledButton(image: directionsImage, size: directionButtonSize)
+#endif
     directionsButton.translatesAutoresizingMaskIntoConstraints = false
-    directionsButton.setImage(UIImage(systemName: "arrow.triangle.turn.up.right.diamond.fill"), for: .normal)
-    directionsButton.tintColor = .white
-    directionsButton.backgroundColor = .tkAppTintColor
-    directionsButton.layer.cornerRadius = directionButtonSize / 2
     
     let directionsWrapper = UIView()
     directionsWrapper.backgroundColor = .clear
